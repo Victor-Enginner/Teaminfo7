@@ -1,0 +1,335 @@
+.members {
+  --pad: 5vw;
+  --mint: #45ff9c;
+  min-height: 100svh;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(#050807, #040706aa);
+  overflow: clip;
+}
+.members header,
+.members nav,
+.members button,
+.controls,
+.row-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.members header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  height: 76px;
+  padding: 0 var(--pad);
+  background: linear-gradient(#030504, transparent);
+  font-size: 14px;
+}
+.members nav {
+  margin: 0 auto 0 4vw;
+  gap: 28px;
+}
+.members small,
+.members header span {
+  font: 12px var(--mono);
+  color: var(--mint);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.members header span {
+  border: 1px solid #ffffff38;
+  border-radius: 99px;
+  padding: 8px 14px;
+  color: white;
+}
+.cinema {
+  height: clamp(460px, 66svh, 860px);
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 53% 42%, #11452e, #040705 68%);
+  overflow: hidden;
+}
+.cinema > video,
+.waves,
+.cinema:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.cinema:after {
+  content: "";
+  background:
+    linear-gradient(90deg, #030504e8, transparent 48%),
+    linear-gradient(transparent 60%, #050706);
+  z-index: 0;
+  pointer-events: none;
+}
+.waves {
+  perspective: 560px;
+  overflow: hidden;
+  background: radial-gradient(#77ffb032 1px, transparent 1px) 0 0/21px 21px;
+  mask-image: linear-gradient(transparent, #000 36%, #000 70%, transparent);
+}
+.waves i {
+  position: absolute;
+  inset: 10% 25%;
+  border: 2px solid #68ffae77;
+  box-shadow:
+    inset 0 0 24px #31ff8940,
+    0 0 20px #31ff8944;
+  animation: portal 9s linear infinite;
+  transform: rotate(45deg);
+}
+@keyframes portal {
+  0% {
+    transform: translateZ(-600px) rotate(42deg);
+    opacity: 0;
+  }
+  35%,
+  70% {
+    opacity: 0.88;
+  }
+  100% {
+    transform: translateZ(520px) rotate(56deg);
+    opacity: 0;
+  }
+}
+.emblem {
+  position: absolute;
+  top: 52%;
+  left: 52%;
+  width: min(30vw, 44svh);
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+  filter: hue-rotate(138deg) drop-shadow(0 0 16px #ffffff30);
+}
+.emblem:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 2px, #0008 2px 4px);
+  animation: scan 3s linear infinite;
+}
+@keyframes scan {
+  to {
+    background-position: 0 80px;
+  }
+}
+.members[data-paused="true"] *,
+.members[data-paused="true"] *:after {
+  animation-play-state: paused;
+}
+.greeting,
+.controls {
+  position: absolute;
+  z-index: 2;
+}
+.greeting {
+  left: var(--pad);
+  top: 54%;
+  transform: translateY(-50%);
+}
+.greeting p {
+  font-size: clamp(20px, 2.3vw, 42px);
+  letter-spacing: -0.045em;
+}
+.greeting h1 {
+  font-size: clamp(76px, 8vw, 150px);
+  line-height: 1;
+  margin: 4px 0 30px;
+}
+.greeting button {
+  background: white;
+  color: #030706;
+  font-weight: bold;
+  padding: 15px 21px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+.controls {
+  right: var(--pad);
+  bottom: 12%;
+  gap: 8px;
+}
+.members button:hover {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.members .greeting button:hover {
+  background: var(--mint);
+  color: black;
+}
+.controls button,
+.row-title button,
+.members dialog button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffffff45;
+  border-radius: 50%;
+  justify-content: center;
+  background: #040705cc;
+}
+.members section {
+  position: relative;
+  padding: 0 var(--pad) 48px;
+  margin-top: -22px;
+}
+.row-title h2,
+.members dialog h2 {
+  margin-right: auto;
+  font: 600 clamp(22px, 2vw, 38px) Arial;
+  letter-spacing: -0.04em;
+  text-transform: none;
+}
+.reel {
+  display: flex;
+  gap: 16px;
+  overflow: auto;
+  scroll-snap-type: x mandatory;
+  padding: 22px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #2a4237 transparent;
+}
+.reel button {
+  position: relative;
+  flex: 0 0 clamp(195px, 18vw, 360px);
+  aspect-ratio: 0.88;
+  flex-direction: column;
+  align-items: start;
+  justify-content: end;
+  gap: 5px;
+  padding: 20px;
+  scroll-snap-align: start;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #ffffff24;
+  background: #000;
+  isolation: isolate;
+}
+.cover,
+.cover:after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.cover {
+  background: url(/aulas.png);
+  background-size: 302% 202%;
+  transition: transform 0.5s;
+}
+.cover:after {
+  content: "";
+  background: linear-gradient(transparent 34%, #020805fa);
+}
+.reel button:hover .cover {
+  transform: scale(1.07);
+}
+.reel strong {
+  font-size: clamp(20px, 1.8vw, 36px);
+  letter-spacing: -0.05em;
+}
+.reel .lock {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  color: var(--mint);
+}
+.members dialog {
+  width: min(92vw, 620px);
+  background: #090d0b;
+  color: white;
+  border: 1px solid #303733;
+  padding: 28px;
+  border-radius: 14px;
+}
+.members dialog button {
+  float: right;
+}
+.members dialog h2,
+.members dialog p {
+  margin: 14px 0;
+}
+.members dialog::backdrop {
+  background: #000d;
+}
+.cinema [role="alert"] {
+  position: absolute;
+  bottom: 3%;
+  right: 5%;
+  z-index: 2;
+}
+@media (max-width: 720px) {
+  .members nav {
+    display: none;
+  }
+  .members header small {
+    margin-left: auto;
+  }
+  .members .logo {
+    font-size: 21px;
+  }
+  .members header {
+    height: 60px;
+  }
+  .members header span {
+    font-size: 10px;
+  }
+  .cinema {
+    height: clamp(540px, 72svh, 700px);
+  }
+  .emblem {
+    width: min(60vw, 260px);
+    left: 50%;
+    top: 34%;
+  }
+  .cinema:after {
+    background: linear-gradient(transparent 35%, #050706 96%);
+  }
+  .greeting {
+    top: auto;
+    bottom: 12%;
+    transform: none;
+  }
+  .greeting h1 {
+    font-size: 57px;
+    margin-bottom: 16px;
+  }
+  .greeting button {
+    font-size: 12px;
+    padding: 13px;
+  }
+  .controls {
+    bottom: 23%;
+  }
+  .row-title {
+    gap: 6px;
+  }
+  .reel button {
+    flex-basis: 49%;
+    padding: 10px;
+  }
+  .reel strong {
+    font-size: 17px;
+  }
+  .members small {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    transition: none;
+  }
+}
+.members {
+  --green: #45ff9c;
+  --red: #ff434f;
+}
+.emblem {
+  filter: hue-rotate(138deg);
+  mask-image: radial-gradient(ellipse, #000 52%, transparent 73%);
+}
+.emblem:after {
+  mask-image: radial-gradient(ellipse, #000 30%, transparent 66%);
+}

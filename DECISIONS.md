@@ -1,0 +1,2 @@
+Sem Docker Desktop ou Supabase. Banco dedicado PostgreSQL com papéis separados. Executar database/auth.sql, database/migrations/0001_init.sql e database/seed.sql nessa ordem em banco novo. DATABASE_URL é exclusiva do servidor. Testes usam PGlite temporário em loopback. Valores e aulas são ilustrativos.
+Produção prevista no Neon. Usar conexão TLS com pool no Next.js e conexão direta para migrações. Nenhuma credencial vai para o cliente.

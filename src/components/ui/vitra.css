@@ -1,0 +1,264 @@
+/* Vitra — Code and Chill */
+.vt-cta {
+  position: relative;
+  display: block;
+  margin: 0;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  -webkit-tap-highlight-color: transparent;
+}
+.vt-cta[aria-disabled="true"] {
+  cursor: default;
+}
+.vt-cta.is-busy {
+  cursor: progress;
+}
+.vt-cta:focus {
+  outline: 0;
+}
+.vt-cta:focus-visible .vt-cta-body {
+  outline: 2px solid var(--vt-cream);
+  outline-offset: 4px;
+}
+.vt-cta::before {
+  content: "";
+  position: absolute;
+  inset: 8px 14px -6px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    60% 100% at 50% 100%,
+    color-mix(in srgb, var(--brand) 65%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.6s var(--vt-ease);
+}
+.vt-cta.is-on::before,
+.vt-cta.is-busy::before,
+.vt-cta.is-done::before {
+  opacity: 1;
+}
+.vt-cta-body {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.1),
+      rgba(255, 255, 255, 0.02) 60%
+    ),
+    rgba(0, 0, 0, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 10px 24px -12px rgba(0, 0, 0, 0.9);
+}
+.vt-cta-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.26)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.6;
+  transition: opacity 0.4s var(--vt-ease);
+}
+.vt-cta:hover .vt-cta-body::after {
+  opacity: 1;
+}
+.vt-cta-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--brand) 63%, white),
+    var(--brand) 70%,
+    color-mix(in srgb, var(--brand) 88%, black)
+  );
+  box-shadow:
+    inset 0 -2px 6px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 #fff;
+  transform: translateY(102%);
+  transition: transform 0.7s var(--vt-ease);
+}
+.vt-cta.is-on .vt-cta-fill,
+.vt-cta.is-busy .vt-cta-fill,
+.vt-cta.is-done .vt-cta-fill {
+  transform: none;
+}
+.vt-cta-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent
+  );
+  transform: translateX(-160%) skewX(-18deg);
+}
+.vt-cta.is-on .vt-cta-shine {
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.95) 50%,
+    transparent
+  );
+}
+.vt-cta:hover .vt-cta-shine {
+  animation: vt-shine 0.95s var(--vt-ease);
+}
+@keyframes vt-shine {
+  to {
+    transform: translateX(330%) skewX(-18deg);
+  }
+}
+.vt-labels {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 3;
+  height: 1.6em;
+  margin-top: -0.8em;
+  line-height: 1.6em;
+  display: grid;
+  overflow: clip;
+  transition:
+    opacity 0.4s var(--vt-ease),
+    transform 0.55s var(--vt-ease);
+}
+.vt-labels > span {
+  grid-area: 1/1;
+  place-self: center;
+  transition: transform 0.55s var(--vt-ease);
+}
+.vt-labels > span + span {
+  transform: translateY(110%);
+}
+.vt-cta:hover .vt-labels > span:first-child {
+  transform: translateY(-110%);
+}
+.vt-cta:hover .vt-labels > span + span {
+  transform: none;
+}
+.vt-labels-light {
+  color: var(--vt-cream);
+}
+.vt-labels-dark {
+  color: var(--vt-ink);
+  opacity: 0;
+}
+.vt-cta.is-on .vt-labels-light {
+  opacity: 0;
+}
+.vt-cta.is-on .vt-labels-dark {
+  opacity: 1;
+}
+.vt-chip {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: 6px;
+  z-index: 4;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  transition:
+    opacity 0.35s var(--vt-ease),
+    transform 0.5s var(--vt-spring);
+}
+.vt-chip-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.vt-chip-bg::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--vt-cream);
+  transform: scale(0);
+  transition: transform 0.5s var(--vt-spring);
+}
+.vt-cta:hover .vt-chip-bg::after {
+  transform: none;
+}
+.vt-cta.is-on .vt-chip-bg,
+.vt-cta.is-on .vt-chip-bg::after {
+  background: var(--vt-ink);
+  border-color: var(--vt-ink);
+}
+.vt-arrows {
+  position: relative;
+  width: 14px;
+  height: 14px;
+}
+.vt-arrows svg {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.5s var(--vt-ease);
+}
+.vt-arrows svg:first-child {
+  color: var(--vt-cream);
+}
+.vt-arrows svg + svg {
+  color: var(--vt-ink);
+  transform: translateX(-190%);
+}
+.vt-cta.is-on .vt-arrows svg {
+  color: var(--vt-cream);
+}
+.vt-cta:hover .vt-arrows svg:first-child {
+  transform: translateX(190%);
+}
+.vt-cta:hover .vt-arrows svg + svg {
+  transform: none;
+}
+.vt-ripple {
+  position: absolute;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgba(150, 150, 150, 0.4);
+}

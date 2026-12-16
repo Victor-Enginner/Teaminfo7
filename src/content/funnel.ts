@@ -1,0 +1,32 @@
+export const funnel = {
+  src: "/apresentacao.mp4",
+  poster: "/mask.png",
+  vsl: "Feche as 20 abas. Abra a primeira aula.",
+  lead: "Você salva um tutorial. Depois outro. E o projeto continua parado. Em menos de dois minutos, veja como escolher sua trilha e partir para a prática.",
+  cta: "Escolher meu acesso",
+  more: "Explorar a plataforma",
+  watch: "Ver o SETE por dentro",
+  title: "Entre no",
+  tag: "Acesso à apresentação",
+  pitch:
+    "Você já tem tutoriais salvos para um ano. Qual deles vai tirar seu projeto do papel hoje?",
+  thanks: "Obrigado por entrar no SETE.",
+  dashboard: "Abrir área de membros",
+  group: "Comunidade",
+  unavailable: "Os convites ainda não estão disponíveis.",
+  groups: ["Telegram", "WhatsApp"],
+  capture: "Antes de publicar, confira estes 5 pontos.",
+  offer:
+    "Seu site abre no computador. E no celular? Deixe seu e-mail e abra o checklist gratuito aqui mesmo.",
+  consent: "Autorizo o SETE a guardar meu e-mail para contato sobre as aulas.",
+  submit: "Abrir meu checklist",
+  invalid: "Confira o e-mail e a autorização.",
+  offline: "Cadastro indisponível. Tente mais tarde.",
+  checklist: [
+    "Defina para quem é a página e qual ação ela deve facilitar.",
+    "Escreva um título curto que explique o benefício.",
+    "Escolha uma imagem e comprima os arquivos de mídia.",
+    "Teste a página no celular e navegue usando apenas o teclado.",
+    "Revise links, formulários e o aviso de privacidade antes de publicar.",
+  ],
+};

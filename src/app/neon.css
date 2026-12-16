@@ -1,0 +1,266 @@
+html,
+body,
+html .sales,
+html .hero,
+html .smoke,
+html .gate,
+html .members,
+html .bg-bg,
+html .bg-surface,
+html .funnel,
+html .offer-grid,
+html .gate form,
+html .monitor,
+html .smoke input,
+html .switch,
+html .board button,
+html .rail button:not([aria-current]),
+html .members dialog {
+  background-color: #000;
+}
+html {
+  --brand: #00ff84;
+  --green: #00ff84;
+  --red: #ff142f;
+}
+html[data-palette="red"] {
+  --brand: #ff263d;
+}
+html .sales {
+  --green: #00ff84;
+  --red: #ff1931;
+}
+html .sales h1,
+html .sales h2 {
+  background: none;
+  color: white;
+}
+html .funnel .bridge h1 span {
+  color: #ff2236;
+}
+html .logo {
+  gap: 8px;
+  font-style: italic;
+  letter-spacing: 0.035em;
+  color: white;
+}
+html .logo i {
+  display: block;
+  width: 54px;
+  height: 54px;
+  flex: none;
+  transform: none;
+  background: url("/pato.png") center/contain no-repeat;
+  filter: drop-shadow(0 0 7px #ffb70032);
+}
+html .smoke aside {
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--tone) 13%, black),
+    black 70%
+  );
+}
+html .pitch em {
+  color: var(--brand);
+}
+html .time-pass {
+  background: #000;
+  border-color: color-mix(in srgb, var(--brand) 60%, black);
+}
+
+.switch button[aria-pressed="true"],
+.rail button[aria-current],
+.inbox button:not(.exit-game, .bait),
+.greeting button {
+  background: var(--brand);
+  color: black;
+  border-radius: 99px;
+  font-weight: 700;
+}
+.signal-cut {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: black;
+  width: 100%;
+  height: 100%;
+}
+.signal-cut.playing {
+  animation: signalOut 1.8s linear forwards;
+}
+.signal-cut video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.signal-cut span {
+  position: absolute;
+  bottom: 6%;
+  right: 5%;
+  padding: 12px 18px;
+  background: #000;
+  color: white;
+  border: 1px solid white;
+  border-radius: 40px;
+  font: 12px var(--mono);
+}
+@keyframes signalOut {
+  0%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.game-shell {
+  width: 275px;
+  position: relative;
+  z-index: 3;
+  max-width: 100%;
+  isolation: isolate;
+}
+html .sales .pitch .device:has(.inbox) {
+  transform: none !important;
+}
+html .device .game-shell > svg {
+  width: 100%;
+  display: block;
+}
+.play-phone,
+.inbox {
+  position: absolute;
+  inset: 3.3% 7%;
+  z-index: 3;
+  border-radius: 12% / 6%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.play-phone {
+  background: linear-gradient(transparent 65%, #000d);
+  align-items: end;
+  padding-bottom: 14%;
+}
+.play-phone span,
+.trap a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--brand);
+  background: black;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--brand) 35%, transparent);
+  border: 1px solid var(--brand);
+  border-radius: 35px;
+  padding: 12px 14px;
+  font: 700 14px Arial;
+}
+.inbox {
+  background: radial-gradient(
+    ellipse at top,
+    color-mix(in srgb, var(--brand) 17%, black),
+    black 60%
+  );
+  flex-direction: column;
+  gap: 15px;
+  padding: 16px;
+  text-align: left;
+  align-items: start;
+  outline: none;
+}
+.inbox strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+.inbox svg {
+  color: var(--brand);
+}
+html .sales .inbox p {
+  font: 15px/1.4 Arial;
+  color: white;
+  margin: 0;
+}
+.inbox button:not(.exit-game) {
+  width: 100%;
+  padding: 12px 2px;
+  font-size: 14px;
+}
+.inbox button.bait {
+  color: #78cdff;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+}
+.exit-game,
+.trap button {
+  position: absolute;
+  top: 22px;
+  right: 6px;
+  padding: 10px;
+}
+.trap {
+  position: fixed;
+  z-index: 80;
+  bottom: 75px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(460px, 94vw);
+  padding: 24px 30px;
+  background: black;
+  border: 1px solid #ff2038;
+  box-shadow: 0 0 60px #ff112733;
+  border-radius: 22px;
+  font: 15px/1.45 Arial;
+}
+.trap > svg {
+  color: #ff263d;
+  margin-bottom: 12px;
+}
+.trap strong {
+  font-size: 22px;
+}
+.trap p {
+  margin: 10px 0;
+}
+.trap button {
+  top: 6px;
+}
+@media (max-width: 700px) {
+  html .logo i {
+    width: 41px;
+    height: 41px;
+  }
+  html .logo {
+    font-size: 21px;
+    gap: 4px;
+  }
+  html .pitch .game-shell {
+    width: 250px;
+    max-width: none;
+  }
+  .signal-cut video {
+    height: min(100%, 230vw);
+    object-fit: cover;
+  }
+  .sales .pitch .device {
+    animation: none !important;
+  }
+  .inbox {
+    gap: 10px;
+  }
+  .smoke .logo {
+    z-index: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal-cut {
+    display: none !important;
+  }
+  html :is(.action, .bg-accent, .sign, .watch > button, .greeting button) {
+    transition: none;
+    transform: none !important;
+  }
+}

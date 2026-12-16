@@ -1,0 +1,96 @@
+"use client";
+// Adaptação do Smoke Login. Alterna visibilidade da senha e mostra o envio real.
+import { GlassLens } from "@/components/ui/liquid-glass-button";
+import { useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
+import { Eye, EyeOff, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { auth } from "@/content/auth";
+import { offer as o } from "@/content/offer";
+import { site } from "@/content/site";
+import { ThinkingOrb } from "./thinking-orbs";
+function Submit({ title }: { title: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button disabled={pending} className="action glass-control" type="submit">
+      <GlassLens />
+      {pending ? (
+        <>
+          <ThinkingOrb state="solving" theme="dark" size={20} />
+          {o.wait}
+        </>
+      ) : (
+        <>
+          {title}
+          <ArrowRight size={18} />
+        </>
+      )}
+    </button>
+  );
+}
+export function SmokeLogin({
+  signup,
+  trial,
+  action,
+  suffix,
+  children,
+}: {
+  signup: boolean;
+  trial: boolean;
+  action: (data: FormData) => Promise<void>;
+  suffix: string;
+  children: ReactNode;
+}) {
+  const [visible, show] = useState(false);
+  return (
+    <main className="smoke">
+      <aside>
+        <Link href="/" className="logo">
+          <i />
+          {site.brand}
+        </Link>
+        <Image src="/mask.png" alt="" width={1280} height={1280} sizes="48vw" />
+        <strong>{o.art}</strong>
+      </aside>
+      <form action={action}>
+        <Link href="/" className="auth-back">
+          {o.back}
+        </Link>
+        <h1>{signup ? o.signup : o.signin}</h1>
+        <p>{trial ? o.trial : signup ? o.new : o.sub}</p>
+        {children}
+        <label>
+          {auth.email}
+          <input name="email" autoComplete="email" type="email" required />
+        </label>
+        <label htmlFor="pass">{auth.password}</label>
+        <div className="password">
+          <input
+            id="pass"
+            name="password"
+            autoComplete={signup ? "new-password" : "current-password"}
+            type={visible ? "text" : "password"}
+            minLength={8}
+            maxLength={256}
+            required
+          />
+          <button
+            type="button"
+            aria-label={visible ? o.hide : o.show}
+            onClick={() => show(!visible)}
+          >
+            {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
+        <Submit title={signup ? auth.signup : auth.enter} />
+        <p>
+          {signup ? o.hasAccount : o.noAccount}{" "}
+          <Link href={(signup ? "/entrar" : "/cadastro") + suffix}>
+            {signup ? auth.enter : auth.signup}
+          </Link>
+        </p>
+      </form>
+    </main>
+  );
+}

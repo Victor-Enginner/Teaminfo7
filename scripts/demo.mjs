@@ -1,0 +1,40 @@
+import { PGlite } from "@electric-sql/pglite";
+import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+import { readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+const db = await PGlite.create();
+for (const file of [
+  "auth",
+  "migrations/0001_init",
+  "seed",
+  "payment",
+  "leads",
+  "trials",
+])
+  await db.exec(readFileSync("database/" + file + ".sql", "utf8"));
+const socket = new PGLiteSocketServer({
+  db,
+  host: "127.0.0.1",
+  port: 5468,
+  maxConnections: 6,
+});
+await socket.start();
+const child = spawn(
+  process.execPath,
+  ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", process.env.DEMO_PORT || "3078"],
+  {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      DATABASE_URL: "postgres://postgres@127.0.0.1:5468/postgres",
+      ABACATEPAY_API_KEY: "",
+      TELEGRAM_INVITE_URL: "",
+      WHATSAPP_INVITE_URL: "",
+    },
+  },
+);
+child.on("exit", async () => {
+  await socket.stop();
+  await db.close();
+});
+process.on("SIGINT", () => child.kill());

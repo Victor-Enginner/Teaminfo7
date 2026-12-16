@@ -1,0 +1,16 @@
+begin;
+create role anon nologin;
+create role authenticated nologin;
+create role service_role nologin;
+grant anon,authenticated,service_role to current_user;
+create schema auth;
+grant usage on schema auth to authenticated,anon,service_role;
+create table auth.users(id uuid primary key default gen_random_uuid(), email text unique not null,password_hash text not null,created_at timestamptz default now(),updated_at timestamptz default now());
+create table auth.sessions(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users on delete cascade,token_hash text unique not null,expires_at timestamptz not null,created_at timestamptz default now(),updated_at timestamptz default now());
+alter table auth.users enable row level security;
+alter table auth.sessions enable row level security;
+grant all on auth.users,auth.sessions to service_role;
+create policy backend on auth.users to service_role using(true) with check(true);
+create policy backend on auth.sessions to service_role using(true) with check(true);
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('app.uid',true),'')::uuid$$;
+commit;

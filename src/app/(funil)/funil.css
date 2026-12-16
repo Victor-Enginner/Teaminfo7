@@ -1,0 +1,99 @@
+.funnel {
+  min-height: 100svh;
+  --tone: #ff434f;
+  background: radial-gradient(ellipse at 72% 49%, #42060736, transparent 60%);
+}
+.funnel .bridge {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(95svh - 82px);
+  padding: 32px 0;
+}
+.bridge img {
+  mix-blend-mode: screen;
+}
+.funnel .bridge h1 {
+  font: 700 clamp(68px, 8vw, 140px)/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.045em;
+  color: white;
+  background: none;
+}
+.bridge h1 span {
+  color: #ff2828;
+  display: block;
+  background: url(/grain.svg) #ff2828;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.funnel p {
+  max-width: 41ch;
+  margin: 20px 0 28px;
+}
+.funnel .film {
+  text-align: center;
+  padding: 1rem 0 3rem;
+}
+.film h1,
+.capture h1 {
+  font-size: clamp(36px, 4vw, 68px);
+}
+.film video {
+  aspect-ratio: 4/3;
+  object-fit: contain;
+  background: black;
+  width: min(100%, 76svh, 840px);
+  margin: 20px auto;
+  border-radius: 12px;
+  border: 1px solid #ffffff29;
+}
+.film p {
+  margin: 12px auto;
+  max-width: 60ch;
+  font-size: 16px;
+}
+.film a {
+  display: inline-flex;
+  margin: 5px 10px;
+}
+.funnel .capture {
+  max-width: 640px;
+}
+.capture form,
+.capture label {
+  display: grid;
+  gap: 16px;
+}
+.capture label:has([type="checkbox"]) {
+  display: flex;
+}
+.capture input[type="email"] {
+  padding: 14px;
+  background: #101014;
+  border: 1px solid #777;
+}
+.capture li {
+  padding: 16px;
+  border-bottom: 1px solid #ffffff30;
+}
+@media (max-width: 680px) {
+  .funnel .bridge {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .bridge img {
+    grid-row: 1;
+    width: min(68vw, 36svh);
+    margin: auto;
+  }
+  .funnel .bridge h1 {
+    font-size: 14vw;
+  }
+  .bridge h1 span {
+    display: inline;
+  }
+  .bridge p {
+    margin-inline: auto;
+  }
+}

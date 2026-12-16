@@ -1,0 +1,41 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  for (const width of [390, 1280]) {
+    const page = await browser.newPage({
+      viewport: { width, height: 850 },
+      baseURL: "http://127.0.0.1:3077",
+    });
+    page.setDefaultTimeout(60000);
+    await page.goto("/clique");
+    await page.locator(".bridge img").evaluate((img) => img.decode());
+    await page.screenshot({ path: "clique-" + width + ".jpg" });
+    await page.locator(".bridge a").click();
+    await page.waitForURL("**/video");
+    await page.locator("video").evaluate((v) => v.play());
+    await page.waitForFunction(
+      () => document.querySelector("video").currentTime > 0,
+    );
+    const duration = await page.locator("video").evaluate((v) => v.duration);
+    assert.ok(Math.abs(duration - 108.739) < 0.1);
+    assert.ok(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+    );
+    await page.locator("video").evaluate((v) => {
+      v.pause();
+      v.currentTime = 82;
+    });
+    await page.waitForFunction(() => !document.querySelector("video").seeking);
+    await page.screenshot({ path: "video-" + width + ".jpg" });
+    await page.locator('a[href="/planos"]').click();
+    await page.waitForURL("**/planos");
+    assert.equal(await page.locator("input[type=radio]").count(), 4);
+    await page.locator("input[type=radio]").first().check();
+    await page.waitForSelector('a[href="/checkout/12h"]');
+    console.log(width, duration, "OK");
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

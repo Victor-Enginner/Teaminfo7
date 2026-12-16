@@ -1,0 +1,50 @@
+# SETE | Estado real e próximo passo
+
+Auditoria de 16/12/2026, somente leitura no código. Nada foi publicado, nenhum deploy, nenhum segredo lido.
+
+## Comandos executados
+
+- `npm run lint` -> verde, sem avisos.
+- `SETE_DIST=.next-audit npm run build` -> verde. Home 14,7 kB / 195 kB first load. Middleware 34,2 kB.
+- Demo isolada em `:3086` com PGlite em `:5478` (as portas 3076/5468 já estavam ocupadas; nenhum processo alheio foi encerrado).
+- `tests/warp`, `campaign`, `landing`, `offer`, `game`, `assets` -> verdes. `assets` confirmou WebGL ligado em 1280 e 360.
+- `tests/journey`, `tests/funnel` -> falham por ambiente: apontam fixo para `127.0.0.1:3077` e ignoram `TEST_URL`.
+- `tests/home` -> falha porque sobe o build padrão `.next` (antigo) e espera a classe `bg-accent` no HTML.
+
+## O que está de fato pronto
+
+- Hero, personagem, máscara, pílulas e vídeo NO SIGNAL preservados.
+- Warp Carousel (canvas 2D e WebGL), teclado, toque e seis temas passando no teste de 360.
+- Trilha em três passos, oferta com visita de 24h, planos, FAQ, checkout e login montados.
+- Build de produção íntegro; a base publicada não foi tocada.
+
+## O que falta, com evidência desta auditoria
+
+1. **Capas laterais espelhadas.** No render WebGL a 390 px, as capas vizinhas mostram "Conexão" e "Teclado" invertidos, e o "SETE / 01" também. Origem: `src/components/ui/warp-carousel.tsx`, `shadeCard` linha 421 (`uv` mapeado direto), com cartões além de 90° mostrando o verso. O fallback 2D repete o efeito em `warp-carousel.tsx` linhas 729-740 (`flip`, `dir`). Evidência: `auditoria-galeria-390.png`. Correção recomendada: verso vira placa escura com marca SETE em vez de textura espelhada, o que também dá profundidade; manter a opção de espelhar só onde não houver texto.
+2. **Componentes enviados ainda não existem no projeto.** Não há Siri Wave, Dot Nav Dock, Radial Orbital Timeline nem Liquid Glass Wordmark Footer em `src/components`. Só `liquid-glass-button.tsx` (outro componente) e `orbit.tsx` de marketing.
+3. **Sem versionamento.** `C:\Users\User\Pictures\SETE` não é repositório git. É o maior risco: cada sessão pode sobrescrever trabalho sem histórico nem diff.
+4. **Sem registro de execução.** `SETE-STATUS.md` não existia; a fila não tem rastro entre sessões.
+5. **Harness de teste frágil.** `journey`/`funnel` com porta fixa, `home` usando build antigo. Enquanto isso não for corrigido, "teste vermelho" não significa bug no site.
+6. **Arte e imersão ainda no nível 4-5/10.** A seção abaixo do hero é uma sequência de blocos corretos, sem coreografia de scroll, sem transição entre ambientes e sem os componentes de acabamento.
+
+## Fila recomendada
+
+| Ordem | Entrega | Dono sugerido | Critério de pronto |
+| --- | --- | --- | --- |
+| 0 | `git init`, primeiro commit do estado atual, branch `proxima-versao` | líder + usuário | histórico local existe, nenhum push sem aprovação |
+| 1 | Verso das capas sem texto espelhado (WebGL e fallback 2D) | Big Pickle + integrador | captura a 390 e 1280 legível, `tests/warp` verde |
+| 2 | Harness: `TEST_URL` em todos os testes, build explícito no `home` | DeepSeek | fila inteira roda com um comando |
+| 3 | Coreografia da seção pós-hero (motion/react, scroll nativo) | Muse spark | 60 fps em 360, reduced motion parado, sem captura de scroll |
+| 4 | Siri Wave no vídeo, Dot Nav Dock, Radial Orbital Timeline, footer de vidro | Agente novo + Muse | um efeito GPU por vez, fallback estático |
+| 5 | Comparativo gratuito x completo e checkout visual | líder | CTA por escolha, PIX e preço intactos |
+| 6 | Mobile real e performance (vídeo 29 MB, texturas) | todo o time | orçamento de GPU e `preload=none` comprovados |
+
+## Stack aberta sugerida
+
+- `motion/react` (já instalado, MIT) para entrada e scroll; não adicionar GSAP: é gratuito, mas não é código aberto e traz peso jurídico sem necessidade.
+- Lenis (MIT) se precisar de scroll suave; OGL ou three (MIT) se as partículas exigirem WebGL próprio.
+- Nada de dependência paga, nada de serviço externo novo sem aprovação.
+
+## Limites mantidos
+
+Sem deploy, sem git reset, sem Docker, sem Neon de produção, sem `.env`, sem alteração de preço, PIX ou regras de acesso. Builds em `.next-*` isolados.

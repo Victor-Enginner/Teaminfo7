@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body {
+  @apply bg-bg text-text font-mono;
+}
+.backdrop-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(#ffffff10 1px, transparent 1px) 0 0/24px 24px,
+    repeating-linear-gradient(transparent 0 3px, #ffffff03 3px 4px);
+}
+:focus-visible {
+  outline: 3px solid #ff4343;
+  outline-offset: 4px;
+}
+h1,
+h2,
+h3 {
+  @apply font-display uppercase tracking-tight font-bold;
+}
+svg {
+  stroke-width: 1.5;
+}
+@font-face {
+  font-family: Kanji;
+  src: url(/kanji.woff2) format("woff2");
+  font-display: swap;
+}
+.backdrop-grid {
+  overflow: hidden;
+}
+.kanji {
+  position: absolute;
+  width: 106%;
+  height: 106%;
+  left: -3%;
+  top: -3%;
+  font-family: Kanji, "Yu Gothic", sans-serif;
+  color: #ff2929;
+  opacity: 0.54;
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #0004 14%,
+    #0003 32%,
+    #000 48%,
+    #0003 68%,
+    #0004 82%,
+    #000
+  );
+}
+.kanji > g {
+  animation: drift 17s ease-in-out infinite alternate;
+}
+.kanji > g + g {
+  animation-duration: 24s;
+  animation-direction: alternate-reverse;
+  opacity: 0.58;
+}
+@keyframes drift {
+  from {
+    transform: translate(-12px, 18px);
+  }
+  to {
+    transform: translate(17px, -19px);
+  }
+}
+@media (max-width: 680px) {
+  .kanji {
+    opacity: 0.42;
+    mask-image: linear-gradient(90deg, #0005, #000 58%, #0007);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kanji > g {
+    animation: none;
+  }
+}

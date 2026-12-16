@@ -1,0 +1,15 @@
+export const pix = {
+  title: "Pagamento via Pix",
+  create: "Gerar Pix",
+  error: "Não foi possível processar o pagamento. Tente novamente.",
+  copy: "Copiar código Pix",
+  copied: "Código copiado",
+  expired: "O código expirou.",
+  remaining: "Expira em",
+  qr: "QR Code para pagamento Pix",
+  success: "Pagamento confirmado",
+  join: "Abrir comunidade",
+  pending: "Aguardando pagamento",
+  inactive: "Plano indisponível",
+  back: "Voltar aos planos",
+};
