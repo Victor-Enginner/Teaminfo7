@@ -12,10 +12,11 @@ for (const file of [
   "trials",
 ])
   await db.exec(readFileSync("database/" + file + ".sql", "utf8"));
+const dbPort = Number(process.env.DEMO_DB_PORT || "5468");
 const socket = new PGLiteSocketServer({
   db,
   host: "127.0.0.1",
-  port: 5468,
+  port: dbPort,
   maxConnections: 6,
 });
 await socket.start();
@@ -26,7 +27,7 @@ const child = spawn(
     stdio: "inherit",
     env: {
       ...process.env,
-      DATABASE_URL: "postgres://postgres@127.0.0.1:5468/postgres",
+      DATABASE_URL: `postgres://postgres@127.0.0.1:${dbPort}/postgres`,
       ABACATEPAY_API_KEY: "",
       TELEGRAM_INVITE_URL: "",
       WHATSAPP_INVITE_URL: "",

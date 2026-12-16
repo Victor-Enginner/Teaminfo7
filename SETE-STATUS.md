@@ -2,6 +2,14 @@
 
 Auditoria de 16/12/2026, somente leitura no código. Nada foi publicado, nenhum deploy, nenhum segredo lido.
 
+## Atualização 16/12 (Freebuff)
+
+- **Feito — item 1 da fila:** verso das capas deixou de mostrar textura espelhada. No WebGL (`shadeCard`) e no fallback 2D (`drawFallback`), carta com yaw além de 90° mostra uma placa escura com a marca SETE, mapeada sem espelho. Arquivo: `src/components/ui/warp-carousel.tsx` (`paintBack`, uniform `uBack`, textura extra no array).
+- **Feito — parte do item 2:** `tests/warp.mjs`, `tests/journey.mjs` e `tests/funnel.mjs` agora respeitam `TEST_URL`. `scripts/demo.mjs` aceita `DEMO_DB_PORT` para rodar isolado.
+- **Feito — item 0:** repositório git local criado (`main` com baseline, trabalho na branch `proxima-versao`).
+- **Evidências:** `npm run lint` verde; build em `.next-sete-local` verde; `tests/warp.mjs` verde; `tests/assets.mjs` verde (WebGL ligado em 1280 e 360); capturas a 390 e 1280 em WebGL e em 2D confirmam o verso legível. Demo usada em `:3087` / PGlite `:5479`.
+- **Pendente:** `tests/home.mjs` ainda usa o build `.next` padrão; itens 3 a 6 da fila; deploy e remote do GitHub.
+
 ## Comandos executados
 
 - `npm run lint` -> verde, sem avisos.

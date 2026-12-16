@@ -11,7 +11,7 @@ try {
   });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("http://127.0.0.1:3076/#modulos");
+  await p.goto((process.env.TEST_URL || "http://127.0.0.1:3076") + "/#modulos");
   const stage = p.locator(".warp-stage canvas");
   await p.locator(".library").scrollIntoViewIfNeeded();
   await stage.waitFor();

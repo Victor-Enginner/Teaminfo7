@@ -5,7 +5,7 @@ try {
   for (const width of [390, 1280]) {
     const page = await browser.newPage({
       viewport: { width, height: 850 },
-      baseURL: "http://127.0.0.1:3077",
+      baseURL: process.env.TEST_URL || "http://127.0.0.1:3077",
     });
     page.setDefaultTimeout(60000);
     await page.goto("/clique");

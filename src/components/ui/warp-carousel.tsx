@@ -294,6 +294,45 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
   ctx.fillText(card.title, 18, 290, 220);
 }
 
+/** Back of a card: a dark plate with the SETE wordmark, never a mirrored front texture. */
+function paintBack(cv: HTMLCanvasElement, family: string) {
+  const w = cv.width;
+  const h = cv.height;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return;
+  const k = w / CW;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#0A0A0C";
+  ctx.fillRect(0, 0, w, h);
+  ctx.scale(k, k);
+  const g = ctx.createLinearGradient(0, 0, 0, CH);
+  g.addColorStop(0, "#17171d");
+  g.addColorStop(0.5, "#0A0A0C");
+  g.addColorStop(1, "#050506");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, CW, CH);
+  ctx.strokeStyle = "#1F1F26";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, CW - 2, CH - 2);
+  ctx.strokeStyle = "#8affbc55";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(18, 30);
+  ctx.lineTo(46, 30);
+  ctx.stroke();
+  ctx.fillStyle = "#EDEDED";
+  ctx.font = "bold 64px " + family;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("SETE", CW / 2, CH / 2 - 8, 220);
+  ctx.fillStyle = "#7A7A85";
+  ctx.font = "12px monospace";
+  ctx.fillText("ACESSO COMPLETO", CW / 2, CH / 2 + 34, 220);
+  ctx.textAlign = "start";
+  ctx.textBaseline = "alphabetic";
+}
+
 /**
  * The glow a card casts above and below the ring, as one whole soft ellipse: [centre u, half width, strength].
  * It is moment-matched to the card's light spread through a fixed window over the stage centre (the card seen
@@ -360,6 +399,7 @@ uniform vec3 uGlowShape[8];
 uniform vec3 uBg;
 uniform float uWarp;
 uniform float uMix;
+uniform float uBack;
 out vec4 outColor;
 
 const float F = ${FOCAL.toFixed(2)};
@@ -418,8 +458,12 @@ vec4 shadeCard(vec4 pose, vec2 ps, float fx, float fy, out float depth){
   if (d > fp) return vec4(0.0);
   float cov = clamp(0.5 - d / fp, 0.0, 1.0);
   if (cov <= 0.0) return vec4(0.0);
+  // the back of a card (yaw past 90 degrees) shows the dark SETE plate, not a mirrored cover
+  bool back = c < 0.0;
+  float layer = back ? uBack : pose.w;
   vec2 uv = vec2(s / CW + 0.5, 0.5 - y / CH);
-  vec4 tex = textureGrad(uTex, vec3(uv, pose.w), vec2(fs / CW, 0.0), vec2(0.0, fyc / CH));
+  if (back) uv.x = 1.0 - uv.x;
+  vec4 tex = textureGrad(uTex, vec3(uv, layer), vec2(fs / CW, 0.0), vec2(0.0, fyc / CH));
   depth = t;
   return vec4(tex.rgb, 1.0) * cov;
 }
@@ -573,6 +617,7 @@ function createGL(canvas: HTMLCanvasElement): GLState | null {
     "uBg",
     "uWarp",
     "uMix",
+    "uBack",
   ])
     loc[n] = gl.getUniformLocation(prog, n);
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
@@ -641,6 +686,7 @@ function drawFallback(
   unit: number,
   poses: { pose: Pose; layer: number }[],
   canvases: HTMLCanvasElement[],
+  backPlate: HTMLCanvasElement | null,
   bg: string,
   glows: [number, number, number][],
 ) {
@@ -694,9 +740,12 @@ function drawFallback(
     const [cx, zb, psi] = it.pose;
     const cv = canvases[it.layer];
     if (!cv) continue;
-    const tpu = cv.width / CW;
     const cs = Math.cos(psi);
     const sn = Math.sin(psi);
+    const flip = cs < 0;
+    // a card seen from behind shows the dark SETE plate, mapped without mirroring
+    const src = flip && backPlate ? backPlate : cv;
+    const tpu = src.width / CW;
     const at = (sv: number, y: number) => proj(cx + sv * cs, zb + sv * sn, y);
     for (let i = 0; i < strips; i++) {
       const s0 = -half + (CW * i) / strips - (i > 0 ? eps : 0);
@@ -726,25 +775,25 @@ function drawFallback(
       const tr = at(s1, CH / 2);
       const mt = at(sm, CH / 2);
       const mb = at(sm, -CH / 2);
-      const flip = cs < 0;
+      // the back plate is mapped with u reversed (1 - u, same as the shader), so its text reads normally
       const sx0 = flip
-        ? cv.width - (s0 + half) * tpu - (s1 - s0) * tpu
+        ? src.width - (s0 + half) * tpu - (s1 - s0) * tpu
         : (s0 + half) * tpu;
       const sw = (s1 - s0) * tpu;
       const ov = 1.025;
       const dir = flip ? -1 : 1;
       const a = (dir * (tr[0] - tl[0])) / sw;
       const b = (dir * (tr[1] - tl[1])) / sw;
-      const c = ((mb[0] - mt[0]) / cv.height) * ov;
-      const d = ((mb[1] - mt[1]) / cv.height) * ov;
-      const smx = flip ? cv.width - (sm + half) * tpu : (sm + half) * tpu;
+      const c = ((mb[0] - mt[0]) / src.height) * ov;
+      const d = ((mb[1] - mt[1]) / src.height) * ov;
+      const smx = flip ? src.width - (sm + half) * tpu : (sm + half) * tpu;
       // texture point (smx, H/2) lands on the centre of the strip's centre line
-      const ox = (mt[0] + mb[0]) / 2 - a * smx - c * (cv.height / 2);
-      const oy = (mt[1] + mb[1]) / 2 - b * smx - d * (cv.height / 2);
+      const ox = (mt[0] + mb[0]) / 2 - a * smx - c * (src.height / 2);
+      const oy = (mt[1] + mb[1]) / 2 - b * smx - d * (src.height / 2);
       ctx.setTransform(a, b, c, d, ox, oy);
       const x0 = Math.max(0, sx0 - 1);
-      const x1 = Math.min(cv.width, sx0 + sw + 1);
-      ctx.drawImage(cv, x0, 0, x1 - x0, cv.height, x0, 0, x1 - x0, cv.height);
+      const x1 = Math.min(src.width, sx0 + sw + 1);
+      ctx.drawImage(src, x0, 0, x1 - x0, src.height, x0, 0, x1 - x0, src.height);
       ctx.restore();
     }
   }
@@ -915,6 +964,7 @@ export function WarpCarousel({
     let ctx2d: CanvasRenderingContext2D | null = null;
     if (!gls) ctx2d = canvas.getContext("2d");
     let cardCanvases: HTMLCanvasElement[] = [];
+    let backPlate: HTMLCanvasElement | null = null;
     let texW = 0;
     let raf = 0;
     let disposed = false;
@@ -932,8 +982,13 @@ export function WarpCarousel({
         paintCard(cv, card, font);
         return cv;
       });
+      const back = document.createElement("canvas");
+      back.width = w;
+      back.height = Math.round((w * CH) / CW);
+      paintBack(back, font);
+      backPlate = back;
       texW = w;
-      if (gls) uploadCards(gls, cardCanvases);
+      if (gls) uploadCards(gls, [...cardCanvases, back]);
     };
 
     let W = 0;
@@ -1049,10 +1104,11 @@ export function WarpCarousel({
         gl.uniform3f(loc.uBg, bg[0] / 255, bg[1] / 255, bg[2] / 255);
         gl.uniform1f(loc.uWarp, Math.max(0, Math.min(1, warp)));
         gl.uniform1f(loc.uMix, mix);
+        gl.uniform1f(loc.uBack, cardCanvases.length);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       } else if (ctx2d) {
         const css = `rgb(${bg[0]}, ${bg[1]}, ${bg[2]})`;
-        drawFallback(ctx2d, W, H, unit, setA, cardCanvases, css, glowCols);
+        drawFallback(ctx2d, W, H, unit, setA, cardCanvases, backPlate, css, glowCols);
         if (mix > 0) {
           ctx2d.globalAlpha = mix;
           drawFallback(
@@ -1062,6 +1118,7 @@ export function WarpCarousel({
             unit,
             poseSet(Pb),
             cardCanvases,
+            backPlate,
             css,
             glowCols,
           );

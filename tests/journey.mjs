@@ -15,7 +15,7 @@ try {
       reducedMotion: width === 360 ? "reduce" : "no-preference",
     });
     p.on("pageerror", (error) => console.log(error.message));
-    await p.goto("http://127.0.0.1:3077", { timeout: 90000 });
+    await p.goto(process.env.TEST_URL || "http://127.0.0.1:3077", { timeout: 90000 });
     await p.locator(".scene").evaluate((el) => el.decode());
     await p.locator(".signal-cut").waitFor({state:"detached"});
     assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
