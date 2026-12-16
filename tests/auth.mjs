@@ -5,6 +5,9 @@ import { readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { freePort, waitForServer } from "./harness.mjs";
+const dbPort = await freePort();
+const webPort = await freePort();
 const db = await PGlite.create();
 for (const file of [
   "auth",
@@ -18,7 +21,7 @@ for (const file of [
 const socket = new PGLiteSocketServer({
   db,
   host: "127.0.0.1",
-  port: 5459,
+  port: dbPort,
   maxConnections: 6,
 });
 await socket.start();
@@ -32,7 +35,7 @@ const server = spawn(
     "-H",
     "127.0.0.1",
     "-p",
-    "3418",
+    String(webPort),
   ],
   {
     stdio: "inherit",
@@ -43,20 +46,20 @@ const server = spawn(
       ABACATEPAY_API_KEY: "fake",
       ABACATEPAY_PUBLIC_KEY: "key",
       ABACATEPAY_WEBHOOK_SECRET: "test",
-      DATABASE_URL: "postgres://postgres@127.0.0.1:5459/postgres",
+      DATABASE_URL: `postgres://postgres@127.0.0.1:${dbPort}/postgres`,
     },
   },
 );
 import pg from "pg";
 const admin = new pg.Client({
-  connectionString: "postgres://postgres@127.0.0.1:5459/postgres",
+  connectionString: `postgres://postgres@127.0.0.1:${dbPort}/postgres`,
   query_timeout: 7000,
 });
 let browser;
 try {
   browser = await chromium.launch({ channel: "chrome" });
-  const p = await browser.newPage({ baseURL: "http://localhost:3418" });
-  await new Promise((r) => setTimeout(r, 2500));
+  const p = await browser.newPage({ baseURL: `http://127.0.0.1:${webPort}` });
+  await waitForServer(`http://127.0.0.1:${webPort}/`, { child: server });
   const check = async (path, expected) => {
     await p.goto(path);
     console.log(p.url());
@@ -118,7 +121,7 @@ try {
   const r = await response;
   assert.equal(r.status(), 200, await r.text());
   const hook =
-    "http://localhost:3418/api/webhooks/abacatepay?webhookSecret=test";
+    `http://127.0.0.1:${webPort}/api/webhooks/abacatepay?webhookSecret=test`;
   const body = JSON.stringify({
     apiVersion: 2,
     event: "transparent.completed",

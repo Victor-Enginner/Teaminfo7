@@ -1,5 +1,6 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { baseUrl } from "./harness.mjs";
 const b = await chromium.launch({ channel: "chrome" });
 try {
   for (const [width, height] of [
@@ -11,7 +12,7 @@ try {
       deviceScaleFactor: width > 700 ? 0.72 : 1,
     });
     p.setDefaultTimeout(45000);
-    await p.goto("http://localhost:3078/cadastro?plano=teste");
+    await p.goto(baseUrl + "/cadastro?plano=teste");
     await p.fill("input[type=email]", crypto.randomUUID() + "@example.org");
     await p.fill("#pass", crypto.randomUUID());
     await p.click("button[type=submit]");

@@ -1,10 +1,11 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { baseUrl } from "./harness.mjs";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   for (const width of [1280, 390]) {
     const p = await browser.newPage({
-      baseURL: process.env.TEST_URL || "http://localhost:3077",
+      baseURL: baseUrl,
       viewport: { width, height: 850 },
       deviceScaleFactor: width === 390 ? 1 : 0.72,
       reducedMotion: width === 390 ? "reduce" : "no-preference",

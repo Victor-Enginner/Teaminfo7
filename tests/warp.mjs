@@ -1,5 +1,6 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { baseUrl } from "./harness.mjs";
 const browser = await chromium.launch({
   channel: "chrome",
   args: ["--disable-webgl"],
@@ -11,7 +12,7 @@ try {
   });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto((process.env.TEST_URL || "http://127.0.0.1:3076") + "/#modulos");
+  await p.goto(baseUrl + "/#modulos");
   const stage = p.locator(".warp-stage canvas");
   await p.locator(".library").scrollIntoViewIfNeeded();
   await stage.waitFor();

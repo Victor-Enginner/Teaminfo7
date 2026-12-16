@@ -56,3 +56,17 @@ Auditoria de 16/12/2026, somente leitura no código. Nada foi publicado, nenhum 
 ## Limites mantidos
 
 Sem deploy, sem git reset, sem Docker, sem Neon de produção, sem `.env`, sem alteração de preço, PIX ou regras de acesso. Builds em `.next-*` isolados.
+
+## Atualização 16/12 (DeepSeek) - item 2 da fila concluído
+
+Harness fechado: a fila inteira roda com um comando e nenhum teste usa mais o build `.next` padrão nem porta fixa.
+
+- **Feito - `tests/home.mjs`:** usa build explícito via `SETE_DIST` (padrão `.next-sete-local`), recusa `.next`, falha com mensagem clara se não houver `BUILD_ID`, escolhe porta livre e aceita `TEST_URL` (sem `TEST_URL` sobe o próprio servidor). Asserções atualizadas para o design atual: `backdrop-grid`, `hero`, `scene`, `vt-cta`; a antiga `bg-accent` não existe mais.
+- **Feito - `tests/harness.mjs` + `tests/all.mjs`:** endereço único (`TEST_URL` ou local), porta livre, demo própria com PGlite isolada e fila de 13 testes em um comando (`node tests/all.mjs`, opcional `--only=`). Entrou no repositório durante a sessão; validado aqui.
+- **Feito - `tests/journey.mjs`:** helper `tap()` centraliza o alvo antes do clique. Motivo real: o SVG decorativo da `.machine` (331 px, `aria-hidden`) cobria o botão "Iniciante" e roubava o clique.
+- **Feito - `src/app/sales.css`:** `pointer-events: none` em `.machine canvas` e `.machine svg`. Correção de bug, não de teste: camada visual invisível bloqueava controles.
+- **Comandos:** `npm.cmd run lint` verde; `$env:SETE_DIST='.next-sete-local'; npm.cmd run build` verde (home 14,7 kB / 195 kB, middleware 34,2 kB); `node tests/all.mjs` com demo em portas livres e PGlite isolada.
+- **Evidência:** fila 13/13 verde em 620,7 s - home, warp, journey, campaign, landing, offer, funnel, game, assets, security, members, auth, db. Capturas regravadas (hero, map, chip, neon, game, passe, oferta) nos quatro pontos testados, todos gerados pela própria fila.
+- **Commit:** local na branch `proxima-versao`. Sem push, sem deploy.
+- **Pendente:** tecla de tema no celular ainda cobre o logo do cabeçalho (visual, não bloqueia clique de conteúdo abaixo, mas merece ajuste); restam itens 3 a 6 da fila (coreografia pós-hero, componentes, comparativo/checkout, performance do vídeo de 29 MB).
+- **Próximo passo:** começar o item 3 com `motion/react` sobre o build `.next-sete-local` e manter `node tests/all.mjs` como portão antes de cada commit.

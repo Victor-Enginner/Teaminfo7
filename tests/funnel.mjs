@@ -1,11 +1,12 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { baseUrl } from "./harness.mjs";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   for (const width of [390, 1280]) {
     const page = await browser.newPage({
       viewport: { width, height: 850 },
-      baseURL: process.env.TEST_URL || "http://127.0.0.1:3077",
+      baseURL: baseUrl,
     });
     page.setDefaultTimeout(60000);
     await page.goto("/clique");

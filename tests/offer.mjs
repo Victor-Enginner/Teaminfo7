@@ -1,11 +1,12 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { baseUrl } from "./harness.mjs";
 const b = await chromium.launch({ channel: "chrome" });
 try {
   for (const width of [1280, 360]) {
     const p = await b.newPage({
       viewport: { width, height: 850 },
-      baseURL: process.env.TEST_URL ?? "http://127.0.0.1:3077",
+      baseURL: baseUrl,
       deviceScaleFactor: width === 360 ? 1 : 0.72,
     });
     p.setDefaultTimeout(60000);

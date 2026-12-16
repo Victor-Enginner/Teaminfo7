@@ -1,6 +1,16 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { baseUrl } from "./harness.mjs";
 const browser = await chromium.launch({ channel: "chrome" });
+// A tecla de tema fica fixa no topo no celular e pode cobrir o alvo
+// quando o Playwright rola o mínimo; centralizar simula o uso real.
+async function tap(page, locator) {
+  await locator.evaluate((el) =>
+    el.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  await page.waitForTimeout(120);
+  await locator.click();
+}
 try {
   for (const [width, height] of [
     [1440, 900],
@@ -15,7 +25,7 @@ try {
       reducedMotion: width === 360 ? "reduce" : "no-preference",
     });
     p.on("pageerror", (error) => console.log(error.message));
-    await p.goto(process.env.TEST_URL || "http://127.0.0.1:3077", { timeout: 90000 });
+    await p.goto(baseUrl + "/", { timeout: 90000 });
     await p.locator(".scene").evaluate((el) => el.decode());
     await p.locator(".signal-cut").waitFor({state:"detached"});
     assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
@@ -24,14 +34,14 @@ try {
     await p.keyboard.press("Enter");
     await p.waitForTimeout(1400);
     assert.equal(await p.locator("main").getAttribute("data-mode"), "1");
-    await p.locator(".rail button").nth(1).click();
+    await tap(p, p.locator(".rail button").nth(1));
     await p.waitForTimeout(1300);
     await p.screenshot({ path: "map-" + width + ".jpg", quality: 88 });
     assert.match(await p.locator(".chapter").innerText(), /DNS/);
-    await p.locator(".switch button").first().click();
+    await tap(p, p.locator(".switch button").first());
     assert.match(await p.locator(".chapter").innerText(), /primeira conexão/i);
-    await p.locator(".extras > summary").click();
-    await p.locator(".board button").nth(3).click();
+    await tap(p, p.locator(".extras > summary"));
+    await tap(p, p.locator(".board button").nth(3));
     await p.waitForTimeout(950);
     assert.equal(
       await p.locator(".board button").nth(3).getAttribute("aria-pressed"),

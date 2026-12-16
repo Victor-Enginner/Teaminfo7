@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-const origin = process.env.TEST_URL || "http://127.0.0.1:3076";
+import { baseUrl } from "./harness.mjs";
+const origin = baseUrl;
 for (const route of [
   "/",
   "/entrar",

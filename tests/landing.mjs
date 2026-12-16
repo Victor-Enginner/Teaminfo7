@@ -1,20 +1,14 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-const child = spawn(
-  process.execPath,
-  ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "3419"],
-  { stdio: "inherit" },
-);
-let browser;
-try {
-  browser = await chromium.launch({ channel: "chrome" });
+import { baseUrl, waitForServer } from "./harness.mjs";
 
-  await new Promise((r) => setTimeout(r, 3000));
+await waitForServer(baseUrl);
+const browser = await chromium.launch({ channel: "chrome" });
+try {
   for (const width of [360, 768, 1280]) {
     const p = await browser.newPage();
     await p.setViewportSize({ width, height: 860 });
-    await p.goto("http://127.0.0.1:3419", {
+    await p.goto(baseUrl + "/", {
       waitUntil: "load",
       timeout: 90000,
     });
@@ -36,5 +30,4 @@ try {
   }
 } finally {
   await browser?.close();
-  child.kill();
 }
