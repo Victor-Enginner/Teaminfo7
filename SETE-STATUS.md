@@ -150,6 +150,16 @@ Arquivo novo compactado; `funnel.src` e todo o codigo continuam apontando para o
 - **Estado:** `funnel.src` continua `/apresentacao.mp4`. A troca para `/apresentacao-v2.mp4` so deve ocorrer depois do aval visual e de rodar `node tests/all.mjs` contra build novo.
 - **Verificacao:** `npm.cmd run lint` verde. Nenhum codigo, preco, PIX ou checkout alterado; sem deploy e sem push.
 
+## Etapa 4B - componentes novos restantes (Big Pickle, 16/12)
+
+- **Arquivos novos:** `src/components/ui/siri-wave.tsx` e `src/components/ui/radial-orbital-timeline.tsx`. Nenhum arquivo de coreografia/integracao foi editado; `showcase`, `offer`, `plans`, `journey`, `campaign.css` e `page.tsx` continuam com o lider.
+- **Siri Wave:** implementacao propria em canvas 2D. O componente so anima quando `playing` e verdadeiro e para em pausa, `prefers-reduced-motion`, `saveData`, aba oculta e `contextlost` do canvas; o fallback desenha uma linha estatica. Nao abre WebGL, entao nao cria segundo efeito GPU: o carrossel segue sendo o unico.
+- **Radial Orbital Timeline:** implementacao propria com passos em anel, sem rotacao continua. Teclado com setas/Home/End, `tabIndex` movel, `aria-current="step"`, descricao por `aria-describedby` e aviso vivo fora da tela. O passo atual aparece tambem por numero ("01 de 03"), palavra "Atual" e texto no centro, nao so por cor.
+- **Licenca/atribuicao:** o material de `siri-wave.tsx` afirma que os shaders sao portados "verbatim" de `siriWaveCore`/`siriFluidDotsCore`, sem termos de licenca; o de `radial-orbital-timeline.tsx` nao traz licenca e depende de `badge`/`card` que nao existem no projeto. Nada foi copiado. Diferencas registradas: sem GLSL, sem grupo de metaballs, sem shadcn, sem rotacao automatica e sem codigo dos componentes citados; apenas a ideia visual foi refeita com React/Tailwind, canvas 2D e os tokens `var(--green)`/`var(--red)` sobre preto.
+- **Evidencia:** `npm.cmd run lint` -> verde, sem avisos. `SETE_DIST=.next-4b-bigpickle npm.cmd run build` -> verde em 33,0 s, 18 paginas, home 14,8 kB / 196 kB first load, middleware 34,2 kB. O include que o Next adicionou ao `tsconfig.json` (`.next-4b-bigpickle/types/**/*.ts`) foi removido; os includes de outros builds permaneceram intactos.
+- **Validacao:** sem teste de navegador proprio porque a integracao fica com o lider; a checagem foi type-check/build e revisao do comportamento de teclado/ARIA e dos estados de parada no codigo. Nenhuma dependencia nova entrou no `package.json`.
+- **Nao tocado:** precos, PIX, checkout, hero, personagem, maos, mascaras, pilulas e video NO SIGNAL. Sem deploy, push ou segredos.
+
 ## Item 3 da fila — coreografia pos-hero (Muse spark, 16/12)
 
 Branch `proxima-versao`. Escopo cumprido sem tocar no primeiro hero, personagem, maos, mascara, pilulas, video NO SIGNAL nem no Warp Carousel (`src/components/ui/warp-carousel.tsx` intacto, fora do diff).
