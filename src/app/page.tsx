@@ -8,6 +8,8 @@ import { faq } from "@/content/faq";
 
 import { Plans } from "@/components/marketing/plans";
 import { Intro } from "@/components/marketing/intro";
+import { Comparison } from "@/components/marketing/comparison";
+import { LiquidGlassWordmark } from "@/components/ui/liquid-glass-wordmark";
 
 export const metadata = {
   title: s.brand + " | " + s.badge,
@@ -20,6 +22,7 @@ export default function Home() {
         <summary>{copy.extra}</summary>
         <Circuit />
       </details>
+      <Comparison />
       <Plans />
       <section id="faq">
         <h2>{s.nav[3]}</h2>
@@ -33,14 +36,16 @@ export default function Home() {
           </details>
         ))}
       </section>
-      <footer className="wrap flex flex-wrap gap-5 py-12 border-t border-border text-xs text-zinc-300">
-        {s.legal}
+      <LiquidGlassWordmark
+        className="wrap"
+        note={s.legal}
+      >
         {s.links.map((l, i) => (
           <Link key={l} href={i ? "/privacidade" : "/termos"}>
             {l}
           </Link>
         ))}
-      </footer>
+      </LiquidGlassWordmark>
     </Journey>
   );
 }

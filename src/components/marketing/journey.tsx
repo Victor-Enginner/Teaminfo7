@@ -20,6 +20,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ChoreoLine } from "./reveal";
+import { DotNavDock } from "@/components/ui/dot-nav-dock";
+import { RadialOrbitalTimeline } from "@/components/ui/radial-orbital-timeline";
 function AudioToggle() {
   const sound = useRef<AudioContext | null>(null);
   const [on, toggle] = useState(false);
@@ -128,6 +130,17 @@ export function Journey({
           </div>
         </nav>
       </header>
+      <DotNavDock
+        sections={[
+          { id: "inicio", label: j.route },
+          { id: "apresentacao", label: site.play },
+          { id: "modulos", label: site.nav[1] },
+          { id: "visita", label: s.label },
+          { id: "plataforma", label: site.nav[0] },
+          { id: "planos", label: site.nav[2] },
+          { id: "faq", label: site.nav[3] },
+        ]}
+      />
       <div ref={hero} className="hero" id="inicio">
         <div className="stage">
           <Image
@@ -188,24 +201,16 @@ export function Journey({
           <div className="wrap sequence">
             <div className="machine" aria-hidden>
               <Orbit advanced={choice === 1} />
-              <svg viewBox="0 0 640 640">
-                {[236, 248, 278, 298].map((r, i) => (
-                  <circle
-                    key={r}
-                    cx="320"
-                    cy="320"
-                    r={r}
-                    strokeDasharray={["1 6", "60 8 3 7", "2 14", "180 288"][i]}
-                  />
-                ))}
-                {[0, 90, 180, 270].map((n) => (
-                  <path
-                    key={n}
-                    transform={"rotate(" + n + " 320 320)"}
-                    d="M320 5V57L365 102H421L453 135"
-                  />
-                ))}
-              </svg>
+              <RadialOrbitalTimeline
+                ariaLabel={j.map}
+                activeIndex={step}
+                onActiveChange={show}
+                steps={route.steps.map(([label, description], i) => ({
+                  id: route.name + "-" + i,
+                  label,
+                  description,
+                }))}
+              />
             </div>
             <div className="script">
               <div className="switch" aria-label={j.change}>

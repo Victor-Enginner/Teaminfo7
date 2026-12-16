@@ -13,6 +13,7 @@ import { Reveal } from "./reveal";
 
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
+import { SiriWave } from "@/components/ui/siri-wave";
 const Warp = dynamic(() => import("@/components/ui/warp-carousel"), {
   ssr: false,
 });
@@ -51,6 +52,14 @@ export function Screening({ choice }: { choice: number }) {
             aria-label={site.video}
             onEnded={() => setPlaying(false)}
           />
+          {playing && (
+            <SiriWave
+              playing={playing}
+              className="siri-live"
+              height={48}
+              label={site.video}
+            />
+          )}
           {!playing && (
             <button
               className="still"

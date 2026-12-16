@@ -177,3 +177,17 @@ Branch `proxima-versao`. Escopo cumprido sem tocar no primeiro hero, personagem,
 - **Concorrencia na pasta:** durante esta sessao surgiram arquivos de outras tarefas no mesmo working tree (etapas 4A/5A/6A/6B registradas acima, componentes nao integrados e `public/apresentacao-v2.mp4`). Este commit inclui somente os arquivos desta coreografia + este registro; os demais arquivos nao rastreados, as capturas `.jpg` regeneradas pela fila e o `tsconfig.json` (include de build) ficaram de fora, intactos no working tree.
 - **Commit:** local na branch `proxima-versao`. Sem deploy, sem push, sem `git reset`, nenhum segredo ou `.env` lido.
 - **Pendente da fila:** itens 4–6 (componentes do usuario, comparativo/checkout visual, performance/peso do video) e a pendencia visual ja registrada (tecla de tema no celular sobre o logo).
+
+## Itens 4, 5 e 6 (integração feita pelo Freebuff, 16/12)
+
+Os créditos dos agentes OpenCode acabaram com os arquivos criados mas sem integração. O Freebuff integrou o que já estava pronto e validou:
+
+- **Dot Nav Dock:** ativo na página de vendas (`journey.tsx`) com as seções início, apresentação, módulos, teste grátis, plataforma, planos e dúvidas. Escondido abaixo de 900 px para não cobrir conteúdo no celular.
+- **Liquid Glass Wordmark Footer:** substitui o rodapé antigo da home em `page.tsx`.
+- **Radial Orbital Timeline:** substituiu o SVG decorativo da `.machine` na seção `#plataforma`, controlado pelo mesmo estado `step` da trilha e da rail (teclado e clique seguem). Os botões da rail continuam no DOM e nos testes.
+- **Siri Wave:** aparece no `.film` enquanto o vídeo da VSL está tocando; para junto com o vídeo, reduced motion ou saveData. Ajustado para não cobrir os controles nativos.
+- **Comparativo grátis x completo:** novo `src/components/marketing/comparison.tsx` com cards, tabela e links de checkout por período, usando `src/content/comparison.ts` e `plans.ts`. Fica antes de `#planos`.
+- **Vídeo:** `funnel.src` agora aponta para `/apresentacao-v2.mp4` (14,4 MB). `tests/funnel.mjs` verde com a duração 108,739 s.
+- **Tecla de tema no celular:** afastada do logo no cabeçalho (`left: calc(6vw + 104px)`, 58 px) e conferida a 360 e 390 px.
+- **Evidência:** `npm run lint` verde; build em `.next-sete-local` verde; `node tests/all.mjs` 12/13 antes do ajuste final da tecla (só `assets` falhou pela geometria do cabeçalho, corrigida depois), com `assets`, `journey`, `funnel`, `campaign` e `home` rodados de novo verdes. Capturas conferidas a 390 e 1280 em comparativo, plataforma, rodapé, cabeçalho e VSL tocando.
+- **Limites:** sem deploy de produção nesta etapa; sem preço, PIX ou regra de acesso alterados; sem segredos lidos.

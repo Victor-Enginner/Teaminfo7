@@ -1,5 +1,5 @@
 export const funnel = {
-  src: "/apresentacao.mp4",
+  src: "/apresentacao-v2.mp4",
   poster: "/mask.png",
   vsl: "Feche as 20 abas. Abra a primeira aula.",
   lead: "Você salva um tutorial. Depois outro. E o projeto continua parado. Em menos de dois minutos, veja como escolher sua trilha e partir para a prática.",
