@@ -14,20 +14,25 @@ try {
     await page.screenshot({ path: "clique-" + width + ".jpg" });
     await page.locator(".bridge a").click();
     await page.waitForURL("**/video");
-    await page.locator("video").evaluate((v) => v.play());
+    // O overlay NO SIGNAL tambem e um <video>; o alvo e o da apresentacao.
+    const main = 'video[src*="apresentacao"]';
+    await page.locator(main).evaluate((v) => v.play());
     await page.waitForFunction(
-      () => document.querySelector("video").currentTime > 0,
+      () =>
+        document.querySelector('video[src*="apresentacao"]').currentTime > 0,
     );
-    const duration = await page.locator("video").evaluate((v) => v.duration);
+    const duration = await page.locator(main).evaluate((v) => v.duration);
     assert.ok(Math.abs(duration - 108.739) < 0.1);
     assert.ok(
       await page.evaluate(() => document.body.scrollWidth <= innerWidth),
     );
-    await page.locator("video").evaluate((v) => {
+    await page.locator(main).evaluate((v) => {
       v.pause();
       v.currentTime = 82;
     });
-    await page.waitForFunction(() => !document.querySelector("video").seeking);
+    await page.waitForFunction(
+      () => !document.querySelector('video[src*="apresentacao"]').seeking,
+    );
     await page.screenshot({ path: "video-" + width + ".jpg" });
     await page.locator('a[href="/planos"]').click();
     await page.waitForURL("**/planos");

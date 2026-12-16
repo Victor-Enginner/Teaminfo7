@@ -9,6 +9,7 @@ import { preview } from "@/content/preview";
 import { plans } from "@/content/plans";
 import { site } from "@/content/site";
 import { funnel } from "@/content/funnel";
+import { Reveal } from "./reveal";
 
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
@@ -33,14 +34,14 @@ export function Screening({ choice }: { choice: number }) {
         </div>
       </div>
       <section className="screening" id="apresentacao" tabIndex={-1}>
-        <div className="script-copy">
+        <Reveal className="script-copy">
           <small>{route.tag}</small>
           <h2>
             {route.headline} <em>{route.punch}</em>
           </h2>
           <p>{route.body}</p>
-        </div>
-        <div className="film">
+        </Reveal>
+        <Reveal className="film" delay={0.12}>
           <video
             ref={video}
             controls={playing}
@@ -75,13 +76,13 @@ export function Screening({ choice }: { choice: number }) {
               <time>{site.time}</time>
             </button>
           )}
-        </div>
-        <div className="reel-actions">
+        </Reveal>
+        <Reveal className="reel-actions" delay={0.22}>
           <VitraCta href="/experimentar" label={s.trial} />
           <a href="#planos">
             {s.payment} <strong>{price}</strong> <ArrowRight size={15} />
           </a>
-        </div>
+        </Reveal>
       </section>
     </>
   );
@@ -146,7 +147,7 @@ export function Library({ choice }: { choice: number }) {
   }
   return (
     <section id="modulos" className="library">
-      <div className="wrap">
+      <Reveal className="wrap">
         <small>{s.preview}</small>
         <div className="lib-head">
           <h2>
@@ -161,7 +162,7 @@ export function Library({ choice }: { choice: number }) {
             </button>
           </div>
         </div>
-      </div>
+      </Reveal>
       {!reduce && cards.length > 0 && (
         <div className="warp-stage">
           <Warp
@@ -207,7 +208,7 @@ export function Library({ choice }: { choice: number }) {
           </motion.button>
         ))}
       </div>
-      <div className="wrap synopsis">
+      <Reveal className="wrap synopsis" delay={0.1}>
         <div aria-live="polite">
           <b>{preview.topics[active][0]}</b>
           <p>{preview.topics[active][1]}</p>
@@ -216,7 +217,7 @@ export function Library({ choice }: { choice: number }) {
           {s.explore}
           <ArrowRight size={18} />
         </a>
-      </div>
+      </Reveal>
     </section>
   );
 }

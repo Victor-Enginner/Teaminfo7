@@ -7,6 +7,7 @@ import { VitraCta } from "@/components/ui/vitra-cta";
 import { showcase as s } from "@/content/showcase";
 import { PhoneGame } from "./phone-game";
 import { offer as o } from "@/content/offer";
+import { Reveal } from "./reveal";
 export function TrialLink() {
   const [message, set] = useState("");
   return (
@@ -34,7 +35,7 @@ export function Offer() {
   const reduce = useReducedMotion();
   return (
     <section className="pitch" id="visita">
-      <div>
+      <Reveal>
         <small>{s.label}</small>
         <h2>
           {s.play}
@@ -51,7 +52,7 @@ export function Offer() {
         <a className="compare" href="#planos">
           {o.paid} ↓
         </a>
-      </div>
+      </Reveal>
       <motion.div
         className="device"
         initial={false}

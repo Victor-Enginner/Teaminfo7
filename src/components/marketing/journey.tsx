@@ -18,6 +18,8 @@ import { Offer } from "./offer";
 import { Orbit } from "./orbit";
 import Image from "next/image";
 import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
+import { ChoreoLine } from "./reveal";
 function AudioToggle() {
   const sound = useRef<AudioContext | null>(null);
   const [on, toggle] = useState(false);
@@ -70,6 +72,7 @@ export function Journey({
   const [choice, choose] = useState(0),
     [step, show] = useState(0);
   const route = j.routes[choice];
+  const reduceMotion = useReducedMotion();
   const hero = useRef<HTMLDivElement>(null);
   const [pastHero, setPastHero] = useState(false);
   useEffect(() => {
@@ -170,8 +173,11 @@ export function Journey({
         </a>
       </div>
       <Screening choice={choice} />
+      <ChoreoLine />
       <Library key={choice} choice={choice} />
+      <ChoreoLine />
       <Offer />
+      <ChoreoLine />
       <section
         id="plataforma"
         style={{ "--progress": (step + 1) / 3 } as React.CSSProperties}
@@ -216,13 +222,19 @@ export function Journey({
                   </button>
                 ))}
               </div>
-              <div key={route.name + step} className="chapter">
+              <motion.div
+                key={route.name + step}
+                className="chapter"
+                initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              >
                 <small>
                   {j.step} 0{step + 1} / 03
                 </small>
                 <h2>{route.steps[step][0]}</h2>
                 <p>{route.steps[step][1]}</p>
-              </div>
+              </motion.div>
               <div className="rail">
                 {route.steps.map(([title], i) => (
                   <button
@@ -247,6 +259,7 @@ export function Journey({
           </div>
         </div>
       </section>
+      <ChoreoLine />
       {children}
     </main>
   );

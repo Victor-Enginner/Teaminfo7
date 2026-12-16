@@ -9,6 +9,7 @@ import { plans } from "@/content/plans";
 import { offer as o } from "@/content/offer";
 import Radio from "@/components/ui/glass-radio-group";
 import { TrialLink } from "./offer";
+import { Reveal } from "./reveal";
 export function Plans({ expired = false }: { expired?: boolean }) {
   const [index, set] = useState(3);
   const [slug, label, cents] = plans[index];
@@ -17,7 +18,7 @@ export function Plans({ expired = false }: { expired?: boolean }) {
     currency: "BRL",
   });
   return (
-    <section id="planos">
+    <Reveal as="section" id="planos">
       <small>{s.full}</small>
       <h2>
         {s.title} <em>{s.accent}</em>
@@ -68,6 +69,6 @@ export function Plans({ expired = false }: { expired?: boolean }) {
           <p>{o.terms}</p>
         </>
       )}
-    </section>
+    </Reveal>
   );
 }
