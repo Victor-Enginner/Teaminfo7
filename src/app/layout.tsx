@@ -43,6 +43,7 @@ import "./neon.css";
 
 import "./campaign.css";
 import "./living.css";
+import "./ambient.css";
 
 import "@/components/ui/vitra.css";
 import "@/components/ui/water.css";

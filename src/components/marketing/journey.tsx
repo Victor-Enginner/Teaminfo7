@@ -21,6 +21,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ChoreoLine } from "./reveal";
 import { DotNavDock } from "@/components/ui/dot-nav-dock";
 import KeycapOrb, { type Keycap, type KeycapPalette } from "@/components/ui/keycap-orb";
+import { RandomLetterSwap } from "@/components/ui/random-letter-swap";
 
 // Esfera de teclas do SETE: teclas mais importantes primeiro (centro).
 const ORB_KEYS: Keycap[] = [
@@ -161,7 +162,7 @@ export function Journey({
                   ["#inicio", "#apresentacao", "#modulos", "#planos", "#faq"][i]
                 }
               >
-                {label}
+                <RandomLetterSwap label={label} />
               </a>
             ))}
           </div>

@@ -4,12 +4,33 @@ import { ArrowRight, Check, Lock } from "lucide-react";
 import { comparison as c } from "@/content/comparison";
 import { VitraCta } from "@/components/ui/vitra-cta";
 import { Reveal } from "./reveal";
+import { AmbientBackdrop } from "@/components/ui/ambient-backdrop";
+import ChalkboardMathsField from "@/components/ui/chalkboard-field";
+import { Focus } from "@/components/ui/fancy-focus";
 
 export function Comparison() {
   return (
     <Reveal as="section" id="comparativo" className="wrap comparison living living-compare">
+      <AmbientBackdrop className="ambient-compare">
+        <ChalkboardMathsField
+          background="transparent"
+          ink="#cfd8d2"
+          speed={35}
+          scale={130}
+          rewrites={8}
+          advanced={{ density: 70, sketchCount: 60, dotCount: 180, inkOpacity: 100 }}
+        />
+      </AmbientBackdrop>
       <small>{c.label}</small>
-      <h2>{c.title}</h2>
+      <div className="comparison-title" role="heading" aria-level={2}>
+        <Focus
+          sentence={c.title}
+          blurAmount={4}
+          borderColor="var(--tone)"
+          animationDuration={0.45}
+          pauseBetweenAnimations={1.8}
+        />
+      </div>
       <p className="comparison-lead">{c.lead}</p>
 
       <div className="comparison-grid">

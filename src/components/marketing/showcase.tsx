@@ -14,6 +14,8 @@ import { Reveal } from "./reveal";
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
 import { SiriWave } from "@/components/ui/siri-wave";
+import { AmbientBackdrop } from "@/components/ui/ambient-backdrop";
+import NeonHelixDrift from "@/components/ui/neon-helix-drift";
 const Warp = dynamic(() => import("@/components/ui/warp-carousel"), {
   ssr: false,
 });
@@ -37,6 +39,14 @@ export function Screening({ choice }: { choice: number }) {
         </div>
       </div>
       <section className="screening living living-screen" id="apresentacao" tabIndex={-1}>
+        <AmbientBackdrop className="ambient-screen">
+          <NeonHelixDrift
+            background="transparent"
+            speed={70}
+            scale={72}
+            density={26}
+          />
+        </AmbientBackdrop>
         <Reveal className="script-copy">
           <small>{route.tag}</small>
           <h2>
