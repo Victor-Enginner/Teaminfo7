@@ -1,8 +1,7 @@
 "use client";
-// Linha do tempo orbital própria. O arquivo recebido não traz licença e usa
-// components de UI que não existem aqui, então não foi copiado. O layout é
-// orbital e estático: sem rotação contínua, sem segundo efeito GPU e sem
-// depender de cor para dizer qual passo está ativo.
+// Linha do tempo orbital própria. O layout é orbital e estático: sem rotação
+// contínua, sem segundo efeito GPU e sem depender de cor para dizer qual passo
+// está ativo. Os rótulos ficam em cartões compactos fora do anel central.
 
 import {
   useId,
@@ -89,7 +88,6 @@ export function RadialOrbitalTimeline({
   const vars: OrbitVars = {
     "--orbit-green": "var(--brand, #45ff9c)",
     "--orbit-red": "var(--red, #ff434f)",
-
   };
 
   return (
@@ -98,26 +96,27 @@ export function RadialOrbitalTimeline({
       className={cn("sete-radial-timeline relative mx-auto h-[340px] w-full max-w-xl", className)}
       style={vars}
     >
+      {/* Anel externo com trilha entre os passos */}
       <span
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15"
-        style={{ boxShadow: "inset 0 0 32px color-mix(in srgb, var(--orbit-green) 8%, transparent)" }}
+        className="sete-orbit-ring pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-white/10"
+        className="sete-orbit-ring sete-orbit-ring--inner pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
       />
+      {/* Núcleo: passo atual */}
       <span
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 w-36 -translate-x-1/2 -translate-y-1/2 text-center"
+        className="sete-orbit-core pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center"
       >
-        <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+        <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#7f8a85]">
           Passo atual
         </span>
-        <strong className="block text-sm text-white">
+        <strong className="mt-1 max-w-[92px] text-[13px] leading-tight text-white">
           {steps[active]?.label}
         </strong>
-        <span className="block font-mono text-[10px] text-muted">
+        <span className="mt-1 font-mono text-[10px] text-[var(--orbit-green)]">
           {active + 1} de {steps.length}
         </span>
       </span>
@@ -131,7 +130,7 @@ export function RadialOrbitalTimeline({
               key={step.id}
               className="absolute left-1/2 top-1/2"
               style={{
-                transform: `translate(-50%, -50%) rotate(${angle}deg) translateX(var(--orbit-radius, 120px)) rotate(${-angle}deg)`,
+                transform: `translate(-50%, -50%) rotate(${angle}deg) translateX(var(--orbit-radius, 138px)) rotate(${-angle}deg)`,
               }}
             >
               <button
@@ -148,28 +147,24 @@ export function RadialOrbitalTimeline({
                 onClick={() => select(index)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
                 className={cn(
-                  "flex min-h-16 w-32 flex-col items-center justify-center rounded-full border bg-black px-3 py-2 text-center sm:w-36",
+                  "sete-orbit-node group flex min-h-12 w-[104px] flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-center transition-colors",
                   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neonRed",
-                  isActive ? "text-white" : "text-muted hover:text-white",
+                  isActive ? "text-white" : "text-[#9aa5a0] hover:text-white",
                 )}
-                style={{
-                  borderColor: isActive
-                    ? "var(--orbit-green)"
-                    : "rgba(255,255,255,0.2)",
-                  boxShadow: isActive
-                    ? "0 0 18px color-mix(in srgb, var(--orbit-green) 35%, transparent)"
-                    : "none",
-                }}
+                data-active={isActive ? "true" : "false"}
               >
-                <span className="font-mono text-[10px] uppercase tracking-widest text-muted">
+                <span
+                  className={cn(
+                    "font-mono text-[9px] uppercase tracking-[0.18em]",
+                    isActive ? "text-[var(--orbit-green)]" : "text-[#6f7a75]",
+                  )}
+                >
                   {String(index + 1).padStart(2, "0")}
+                  {isActive ? " · Atual" : ""}
                 </span>
-                <span className="text-xs font-bold leading-tight">{step.label}</span>
-                {isActive ? (
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--orbit-green)]">
-                    Atual
-                  </span>
-                ) : null}
+                <span className="text-[12px] font-semibold leading-[1.15]">
+                  {step.label}
+                </span>
               </button>
               {step.description ? (
                 <span id={`${uid}-${index}-desc`} className="sr-only">

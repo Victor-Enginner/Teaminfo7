@@ -368,6 +368,7 @@
   padding: 45px 0;
 }
 .immersion .machine {
+  width: min(100%, 440px);
   max-width: 440px;
   justify-self: center;
 }
@@ -379,11 +380,108 @@
   margin-bottom: 12px;
 }
 .extras > summary {
-  text-align: center;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   cursor: pointer;
   color: var(--brand);
   padding: 22px;
   border-block: 1px solid #fff2;
+  transition: color 0.2s, background 0.2s;
+}
+.extras > summary::-webkit-details-marker {
+  display: none;
+}
+.extras > summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 600 14px/1 var(--mono);
+}
+.extras[open] > summary::before {
+  content: "−";
+}
+.extras > summary:hover {
+  color: white;
+  background: color-mix(in srgb, var(--brand) 7%, transparent);
+}
+/* Circuito do painel no tema do SETE (verde ou vermelho, nunca âmbar). */
+.circuit-hub {
+  --hub: var(--tone, var(--brand, #45ff9c));
+}
+.circuit-hub .hub-glow {
+  background: color-mix(in srgb, var(--hub) 32%, transparent);
+}
+.circuit-hub .hub-core {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--hub) 72%, white) 0%,
+    var(--hub) 48%,
+    color-mix(in srgb, var(--hub) 68%, black) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--hub) 45%, white);
+  box-shadow:
+    0 16px 50px color-mix(in srgb, var(--hub) 42%, transparent),
+    inset 0 1px 0 #ffffff77;
+}
+.circuit-hub .hub-core span {
+  color: #04120a;
+  letter-spacing: -0.03em;
+}
+.circuit-hub .hub-pill {
+  background: #050807eb;
+  border: 1px solid #ffffff22;
+  color: #d9e2dd;
+  box-shadow: 0 8px 22px #0007;
+  backdrop-filter: blur(10px);
+}
+.circuit-hub .hub-pill svg {
+  color: var(--hub);
+}
+.circuit-hub .hub-pill:hover,
+.circuit-hub .hub-pill[aria-pressed="true"] {
+  border-color: var(--hub);
+  color: white;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--hub) 35%, transparent),
+    0 0 24px color-mix(in srgb, var(--hub) 32%, transparent);
+}
+.circuit-hub .hub-tip {
+  background: #050707fa;
+  border: 1px solid color-mix(in srgb, var(--hub) 40%, transparent);
+  color: #cfd8d3;
+}
+.circuit-hub .hub-tip-badge {
+  color: var(--hub);
+  border: 1px solid color-mix(in srgb, var(--hub) 38%, transparent);
+  background: color-mix(in srgb, var(--hub) 12%, transparent);
+}
+.circuit-hub .hub-tip-stat {
+  border: 1px solid #ffffff12;
+  background: #0a0f0d;
+}
+.circuit-hub .hub-tip-stat b {
+  color: var(--hub);
+}
+.circuit-hub .hub-mobile {
+  border-color: #ffffff18;
+  background: #070b09;
+  color: #cbd5d0;
+}
+.circuit-hub .hub-mobile svg {
+  color: var(--hub);
+}
+.circuit-hub .hub-mobile[aria-pressed="true"] {
+  border-color: var(--hub);
+  color: var(--hub);
+  background: color-mix(in srgb, var(--hub) 12%, #070b09);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--hub) 26%, transparent);
 }
 .sales #planos .price-note {
   font-size: 16px;
@@ -619,22 +717,73 @@
   max-width: none;
   height: 100%;
   z-index: 2;
-  --orbit-radius: clamp(94px, 15vw, 146px);
+  --orbit-radius: clamp(112px, 17vw, 150px);
 }
-@media (max-width: 800px) {
-  .machine .sete-radial-timeline > span:nth-of-type(3) { display: none; }
+/* Linha do tempo orbital: anéis, núcleo e nós compactos sem sobreposição. */
+.sete-orbit-ring {
+  width: min(78%, 330px);
+  aspect-ratio: 1;
+  border: 1px dashed color-mix(in srgb, var(--tone, var(--brand)) 34%, transparent);
+  box-shadow: inset 0 0 44px color-mix(in srgb, var(--tone, var(--brand)) 7%, transparent);
 }
-.machine .sete-radial-timeline > span:nth-of-type(3) {
-  max-width: 110px;
-  text-shadow: 0 1px 6px black;
+.sete-orbit-ring--inner {
+  width: min(46%, 196px);
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--tone, var(--brand)) 20%, transparent);
+  box-shadow: none;
+}
+.sete-orbit-core {
+  width: min(34%, 142px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--tone, var(--brand)) 16%, #050807) 0%,
+    #040606 72%
+  );
+  border: 1px solid color-mix(in srgb, var(--tone, var(--brand)) 46%, transparent);
+  box-shadow:
+    0 0 26px color-mix(in srgb, var(--tone, var(--brand)) 22%, transparent),
+    inset 0 0 20px color-mix(in srgb, var(--tone, var(--brand)) 8%, transparent);
+  text-shadow: 0 1px 5px black;
 }
 .machine .sete-radial-timeline button {
   width: auto;
   min-width: 96px;
-  max-width: 134px;
-  padding: 6px 10px;
-  background: #060809ee;
-  border-radius: 999px;
+  max-width: 124px;
+  min-height: 0;
+  padding: 7px 11px;
+  background: #050807f2;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+  text-shadow: 0 1px 4px black;
+}
+.machine .sete-radial-timeline button:hover {
+  border-color: color-mix(in srgb, var(--tone, var(--brand)) 55%, transparent);
+}
+.machine .sete-radial-timeline button[data-active="true"] {
+  border-color: var(--tone, var(--brand));
+  box-shadow: 0 0 20px color-mix(in srgb, var(--tone, var(--brand)) 32%, transparent);
+}
+@media (max-width: 700px) {
+  .machine .sete-radial-timeline {
+    --orbit-radius: 94px;
+  }
+  .machine .sete-radial-timeline button {
+    min-width: 82px;
+    max-width: 98px;
+    padding: 5px 8px;
+  }
+  .machine .sete-radial-timeline button > span:last-child {
+    font-size: 10.5px;
+  }
+  .sete-orbit-core {
+    width: min(38%, 112px);
+  }
+  .sete-orbit-core strong {
+    font-size: 11px;
+    max-width: 78px;
+  }
 }
 /* Comparativo grátis x completo */
 .sales .comparison-card h3 {

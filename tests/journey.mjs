@@ -43,7 +43,7 @@ try {
     await tap(p, p.locator(".switch button").first());
     assert.match(await p.locator(".chapter").innerText(), /primeira conexão/i);
     await tap(p, p.locator(".extras > summary"));
-    const node = p.locator('.extras [data-node="ethereum"]:visible');
+    const node = p.locator('.extras [data-node="servidor"]:visible');
     await tap(p, node);
     await p.waitForTimeout(950);
     assert.equal(await node.getAttribute("aria-pressed"), "true");
