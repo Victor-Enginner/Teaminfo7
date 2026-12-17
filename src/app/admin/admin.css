@@ -1,0 +1,232 @@
+.admin-shell {
+  min-height: 100vh;
+  padding-bottom: 4rem;
+}
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 1.25rem 0;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid #1f1f26;
+}
+.admin-brand {
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.admin-nav a {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #1f1f26;
+  border-radius: 2px;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c9c9d1;
+}
+.admin-nav a:hover {
+  border-color: #ff2b2b;
+  color: #ededed;
+}
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  color: #9a9aa5;
+}
+.admin-user button {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #1f1f26;
+  border-radius: 2px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: #ededed;
+}
+.admin-main {
+  display: grid;
+  gap: 1.5rem;
+}
+.admin-main h1 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+.admin-section {
+  display: grid;
+  gap: 0.9rem;
+}
+.admin-section h2 {
+  font-size: 1.15rem;
+}
+.admin-grid {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.admin-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem;
+  background: #101014;
+  border: 1px solid #1f1f26;
+  border-radius: 2px;
+}
+.admin-card strong {
+  font-family: var(--display);
+  font-size: 1.6rem;
+}
+.admin-card span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: #9a9aa5;
+}
+.admin-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #1f1f26;
+  border-radius: 2px;
+  background: #101014;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.admin-table th,
+.admin-table td {
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #1f1f26;
+  vertical-align: top;
+}
+.admin-table th {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9a9aa5;
+  white-space: nowrap;
+}
+.admin-table tr:last-child td {
+  border-bottom: 0;
+}
+.admin-form {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: end;
+  padding: 0.9rem;
+  border: 1px solid #1f1f26;
+  border-radius: 2px;
+  background: #101014;
+}
+.admin-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9a9aa5;
+}
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem;
+  background: #0a0a0c;
+  border: 1px solid #1f1f26;
+  border-radius: 2px;
+  color: #ededed;
+  font-family: inherit;
+  font-size: 0.85rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.admin-form textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+.admin-form .check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.55rem;
+  text-transform: none;
+  font-size: 0.78rem;
+}
+.admin-form .check input {
+  width: auto;
+}
+.admin-form .wide {
+  grid-column: 1 / -1;
+}
+.admin-btn,
+.admin-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.4rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #ff2b2b;
+  border-radius: 2px;
+  background: #3a0f0f;
+  color: #ededed;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.admin-mini {
+  min-height: 1.9rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.66rem;
+}
+.admin-ghost {
+  border-color: #34343e;
+  background: transparent;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.admin-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.admin-inline select,
+.admin-inline input {
+  padding: 0.35rem 0.45rem;
+  background: #0a0a0c;
+  border: 1px solid #1f1f26;
+  border-radius: 2px;
+  color: #ededed;
+  font-size: 0.75rem;
+}
+.admin-note {
+  font-size: 0.78rem;
+  color: #7a7a85;
+}
+.admin-ok {
+  color: #45ff9c;
+}
+.admin-err {
+  color: #ff434f;
+}
+.admin-section a.link {
+  color: #ededed;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

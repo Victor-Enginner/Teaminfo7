@@ -21,18 +21,19 @@
     "motion": "^15.0.2",
     "next": "^15.5.29",
     "pg": "^8.23.1",
+    "postcss": "^8.5.35",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "styled-components": "^6.7.0",
     "tailwind-merge": "^2.6.2",
     "thinking-orbs": "^0.3.2",
-    "zod": "^4.6.7",
-    "postcss": "^8.5.35"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@electric-sql/pglite-socket": "^0.3.4",
     "@eslint/eslintrc": "^3.3.7",
+    "@types/http-proxy": "^1.17.17",
     "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",

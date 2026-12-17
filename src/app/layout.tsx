@@ -2,6 +2,7 @@ import { site } from "@/content/site";
 import { Signal } from "@/components/ui/signal";
 import { ThemeSwitch } from "@/components/ui/theme-switch";
 import { Registry } from "@/components/ui/registry";
+import { Shield } from "@/components/security/shield";
 import { Oswald, JetBrains_Mono } from "next/font/google";
 import { BackgroundGrid } from "@/components/ui/background-grid";
 import "./globals.css";
@@ -30,6 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <BackgroundGrid />
         <ThemeSwitch />
         <Signal />
+        <Shield />
         <Registry>{children}</Registry>
       </body>
     </html>
@@ -40,6 +42,7 @@ import "./offer.css";
 import "./neon.css";
 
 import "./campaign.css";
+import "./living.css";
 
 import "@/components/ui/vitra.css";
 import "@/components/ui/water.css";

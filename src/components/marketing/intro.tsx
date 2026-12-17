@@ -41,6 +41,8 @@ export function Intro() {
         <video
           ref={video}
           controls
+          controlsList="nodownload"
+          disablePictureInPicture
           playsInline
           preload="none"
           src={funnel.src}

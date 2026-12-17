@@ -33,7 +33,7 @@ type DockVars = CSSProperties & {
 };
 
 const dockVars: DockVars = {
-  "--dock-green": "var(--green, #45ff9c)",
+  "--dock-green": "var(--brand, #45ff9c)",
   "--dock-red": "var(--red, #ff434f)",
 };
 
@@ -97,7 +97,7 @@ export function DotNavDock({
     const sync = () => {
       frame = 0;
       const marker = window.innerHeight * 0.42;
-      let closestId = dockIds[0];
+      let closestId = activeRef.current;
       let closest = Number.POSITIVE_INFINITY;
 
       for (const id of dockIds) {
@@ -105,7 +105,7 @@ export function DotNavDock({
         if (!element) continue;
         const rect = element.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > window.innerHeight) continue;
-        const distance = Math.abs(rect.top - marker);
+        const distance = Math.max(rect.top - marker, marker - rect.bottom, 0);
         if (distance < closest) {
           closest = distance;
           closestId = id;

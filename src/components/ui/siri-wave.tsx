@@ -71,8 +71,10 @@ export function SiriWave({
     if (!context) return;
 
     const styles = window.getComputedStyle(canvas);
-    const green = styles.getPropertyValue("--wave-green").trim() || "#45ff9c";
-    const red = styles.getPropertyValue("--wave-red").trim() || "#ff434f";
+    let green = styles.getPropertyValue("--brand").trim() || "#45ff9c";
+    const red = "#ffffff";
+    const palette = new MutationObserver(() => {green = styles.getPropertyValue("--brand").trim() || "#45ff9c"});
+    palette.observe(document.documentElement,{attributes:true,attributeFilter:["data-palette"]});
     let frame = 0;
     let origin = 0;
 
@@ -165,6 +167,7 @@ export function SiriWave({
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
+      palette.disconnect();
       observer?.disconnect();
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("contextlost", onLost);

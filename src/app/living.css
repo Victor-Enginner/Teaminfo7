@@ -1,0 +1,207 @@
+/* Fundos vivos das seções da página de vendas (abaixo do hero).
+   Duas camadas decorativas por seção: aurora que respira e grade pontilhada
+   que desliza. Só transform/opacity, sem custo de pintura por quadro.
+   A cor segue --tone (verde ou vermelho conforme a trilha e o tema). */
+.living {
+  position: relative;
+  isolation: isolate;
+}
+.living::before,
+.living::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Aurora: manchas de luz suaves que derivam devagar. */
+.living::before {
+  inset: -22%;
+  background:
+    radial-gradient(
+      36% 42% at 16% 26%,
+      color-mix(in srgb, var(--tone) 26%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      32% 38% at 84% 64%,
+      color-mix(in srgb, var(--brand) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      26% 30% at 56% 12%,
+      color-mix(in srgb, #fff 6%, transparent),
+      transparent 72%
+    );
+  opacity: 0.55;
+  animation: living-aurora 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+/* Grade pontilhada: desliza em diagonal e some nas bordas pela máscara. */
+.living::after {
+  inset: -30% -15%;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--tone) 60%, transparent) 1px,
+    transparent 1.6px
+  );
+  background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(
+    62% 58% at 50% 50%,
+    #000 0%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(62% 58% at 50% 50%, #000 0%, transparent 78%);
+  opacity: 0.34;
+  animation: living-drift 42s linear infinite;
+  will-change: transform;
+}
+@keyframes living-aurora {
+  0% {
+    transform: translate3d(-3%, 2%, 0) scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0) scale(1.08);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(4%, 3%, 0) scale(1.02);
+    opacity: 0.48;
+  }
+}
+@keyframes living-drift {
+  to {
+    transform: translate3d(-34px, -34px, 0);
+  }
+}
+
+/* Variações por seção para não repetir o mesmo ritmo. */
+/* VSL: luz mais forte atrás do player e grade em sentido oposto. */
+.living-screen::before {
+  background:
+    radial-gradient(
+      38% 46% at 74% 50%,
+      color-mix(in srgb, var(--tone) 30%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      30% 36% at 10% 30%,
+      color-mix(in srgb, var(--brand) 16%, transparent),
+      transparent 70%
+    );
+  animation-duration: 24s;
+  opacity: 0.6;
+}
+.living-screen::after {
+  animation-direction: reverse;
+  animation-duration: 34s;
+  opacity: 0.3;
+}
+/* Galeria de capas: aurora sobe do centro e a grade acompanha. */
+.living-library::before {
+  background:
+    radial-gradient(
+      42% 36% at 50% 62%,
+      color-mix(in srgb, var(--tone) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      30% 34% at 12% 18%,
+      color-mix(in srgb, var(--brand) 16%, transparent),
+      transparent 72%
+    );
+  animation-duration: 32s;
+}
+.living-library::after {
+  animation-duration: 48s;
+}
+/* Desafio: luz concentrada no celular, com respiração mais lenta. */
+.living-pitch::before {
+  background:
+    radial-gradient(
+      34% 40% at 76% 54%,
+      color-mix(in srgb, var(--tone) 26%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      28% 34% at 14% 72%,
+      color-mix(in srgb, var(--brand) 14%, transparent),
+      transparent 70%
+    );
+  animation-duration: 22s;
+}
+.living-pitch::after {
+  animation-direction: reverse;
+  animation-duration: 40s;
+  opacity: 0.28;
+}
+/* Comparativo: luz no topo, grade mais discreta. */
+.living-compare::before {
+  background:
+    radial-gradient(
+      40% 42% at 50% 0%,
+      color-mix(in srgb, var(--tone) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      30% 34% at 88% 80%,
+      color-mix(in srgb, var(--brand) 14%, transparent),
+      transparent 72%
+    );
+  animation-duration: 30s;
+}
+.living-compare::after {
+  opacity: 0.26;
+}
+/* Planos: aurora ampla atrás do cartão e grade desacelerada. */
+.living-plans::before {
+  background:
+    radial-gradient(
+      44% 40% at 50% 44%,
+      color-mix(in srgb, var(--tone) 24%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      30% 34% at 10% 82%,
+      color-mix(in srgb, var(--brand) 16%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      30% 34% at 90% 10%,
+      color-mix(in srgb, var(--tone) 18%, transparent),
+      transparent 72%
+    );
+  animation-duration: 26s;
+}
+.living-plans::after {
+  animation-duration: 52s;
+  opacity: 0.3;
+}
+/* Dúvidas: fundo mais calmo para leitura. */
+.living-faq::before {
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    color-mix(in srgb, var(--tone) 14%, transparent),
+    transparent 72%
+  );
+  animation-duration: 34s;
+  opacity: 0.4;
+}
+.living-faq::after {
+  opacity: 0.22;
+}
+
+@media (max-width: 700px) {
+  .living::before {
+    opacity: 0.42;
+  }
+  .living::after {
+    opacity: 0.26;
+    background-size: 28px 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .living::before,
+  .living::after {
+    animation: none !important;
+  }
+}

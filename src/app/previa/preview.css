@@ -333,3 +333,185 @@
 .emblem:after {
   mask-image: radial-gradient(ellipse, #000 30%, transparent 66%);
 }
+.members {
+  background: black;
+  padding-bottom: 80px;
+}
+html .members .emblem {
+  inset: 0;
+  transform: none;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: normal;
+  filter: none;
+  mask-image: none;
+  z-index: -2;
+}
+.members .cinema {
+  background: #000;
+}
+.members .emblem img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 65% 36%;
+}
+.members .emblem:after {
+  display: none;
+}
+.members .cinema > video {
+  mix-blend-mode: screen;
+  opacity: 0.38;
+  pointer-events: none;
+}
+.members .cinema:after {
+  background:
+    linear-gradient(90deg, #000d, transparent 61%),
+    linear-gradient(transparent 64%, #000);
+}
+.members .greeting h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  font-size: clamp(86px, 10vw, 164px);
+  font-style: italic;
+  padding-right: 0.2em;
+  background: linear-gradient(175deg, #fff 38%, #bbb 64%, #fff);
+  background-clip: text;
+  color: transparent;
+  line-height: 1.22;
+  margin: 0 0 12px;
+}
+.members .greeting button,
+.lesson-open {
+  background: var(--brand);
+  color: black;
+  border-radius: 30px;
+  box-shadow:
+    inset 0 2px 4px #fffb,
+    0 0 32px color-mix(in srgb, var(--brand) 22%, transparent);
+  margin-top: 16px;
+}
+.members .greeting button:hover {
+  filter: brightness(1.1);
+}
+.members .cover {
+  background-image: url(/temas.png);
+  filter: none !important;
+}
+.members .reel button {
+  border-radius: 16px;
+}
+.members .reel button:is(:hover, :focus-visible) {
+  border-color: var(--brand);
+}
+.members .reel strong {
+  color: white;
+}
+.members .lock {
+  background: #000d;
+  padding: 7px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--brand);
+}
+.members .studio-set {
+  padding-top: 0 !important;
+}
+.members .vault {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+}
+.vault h2 {
+  width: 100%;
+  font: bold 30px Arial;
+}
+.vault a,
+.lesson-open {
+  display: inline-flex;
+  padding: 14px 20px;
+  border: 1px solid #fff4;
+  border-radius: 30px;
+}
+.vault a:hover {
+  color: var(--brand);
+}
+.members dialog {
+  margin: auto;
+}
+.members dialog::backdrop {
+  background: #000c;
+  backdrop-filter: blur(8px);
+}
+.members dialog video {
+  max-height: 55svh;
+  margin-top: 14px;
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .members .cinema {
+    height: clamp(530px, 72svh, 670px);
+  }
+  .members .emblem {
+    height: 78%;
+  }
+  .members .emblem img {
+    object-position: 76% center;
+  }
+  .members .cinema:after {
+    background: linear-gradient(transparent 32%, #000 78%);
+  }
+  .members .controls {
+    bottom: auto;
+    top: 64px;
+    right: 14px;
+    flex-direction: column;
+  }
+  .members .greeting {
+    bottom: 9%;
+  }
+  .members .greeting h1 {
+    font-size: 74px;
+  }
+  .members .greeting p {
+    font-size: 18px;
+  }
+  .members header span {
+    display: none;
+  }
+  .members header small {
+    max-width: 32vw;
+  }
+  .members .reel button {
+    flex-basis: 59%;
+  }
+  .members .row-title h2 {
+    font-size: 20px;
+  }
+  .members .row-title button {
+    flex-shrink: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .members[data-paused="false"] .lock {
+    animation: ember 3s ease-in-out infinite alternate;
+  }
+  @keyframes ember {
+    to {
+      box-shadow:
+        0 0 16px color-mix(in srgb, var(--brand) 40%, transparent),
+        inset 0 0 9px var(--brand);
+    }
+  }
+  .members[data-paused="false"] .emblem img {
+    animation: breathe 14s ease-in-out infinite alternate;
+  }
+  @keyframes breathe {
+    to {
+      transform: scale(1.055);
+    }
+  }
+}

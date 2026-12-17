@@ -8,6 +8,7 @@
 //
 // --only warp,funnel  roda apenas os testes listados.
 
+import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
@@ -15,6 +16,7 @@ import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { baseUrl, externalServer, freePort, waitForServer } from "./harness.mjs";
 
 const DIST = process.env.SETE_DIST || ".next-sete-local";
+const TEST_SECRET = process.env.SETE_TEST_SECRET || randomBytes(32).toString("hex");
 const ORDER = [
   "home",
   "warp",
@@ -45,7 +47,7 @@ async function startLocalServer() {
   const dbPort = await freePort();
   const webPort = await freePort();
   db = await PGlite.create();
-  for (const file of ["auth", "migrations/0001_init", "seed", "payment", "leads", "trials"])
+  for (const file of ["auth", "migrations/0001_init", "seed", "payment", "leads", "trials", "migrations/0002_security", "migrations/0003_admin", "migrations/0004_plans", "migrations/0005_rate_limit", "migrations/0006_audit_log", "migrations/0007_email_verification_and_captcha"])
     await db.exec(readFileSync("database/" + file + ".sql", "utf8"));
   socket = new PGLiteSocketServer({ db, host: "127.0.0.1", port: dbPort, maxConnections: 6 });
   await socket.start();
@@ -61,10 +63,12 @@ async function startLocalServer() {
         ABACATEPAY_API_KEY: "",
         TELEGRAM_INVITE_URL: "",
         WHATSAPP_INVITE_URL: "",
+        SETE_TEST_SECRET: TEST_SECRET,
+        SETE_SKIP_MX_IN_TEST: "1",
       },
     },
   );
-  url = `http://127.0.0.1:${webPort}`;
+  url = `http://localhost:${webPort}`;
   await waitForServer(url, { child: server });
   console.log(`Build ${DIST} servido em ${url} (PGlite na porta ${dbPort})`);
 }
@@ -74,7 +78,12 @@ function run(name) {
     const started = Date.now();
     const child = spawn(process.execPath, [`tests/${name}.mjs`], {
       stdio: "inherit",
-      env: { ...process.env, SETE_DIST: DIST, TEST_URL: url },
+      env: {
+        ...process.env,
+        SETE_DIST: DIST,
+        TEST_URL: url,
+        ...(externalServer ? {} : { SETE_TEST_SECRET: TEST_SECRET }),
+      },
     });
     child.on("exit", (code) => resolve({ name, code, ms: Date.now() - started }));
   });

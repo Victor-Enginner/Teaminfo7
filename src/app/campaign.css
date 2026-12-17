@@ -119,14 +119,27 @@
     0 28px 76px #0009,
     0 0 65px color-mix(in srgb, var(--brand) 9%, transparent);
 }
-.film video,
-.still {
+.screening .film video,
+.screening .film .hero-bg,
+.screening .film .still {
   width: 100%;
   height: 100%;
   position: absolute;
   inset: 0;
 }
-.film .still {
+
+.screening .film .hero-bg {
+  object-fit: cover;
+  opacity: 0.24;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.screening .film > video:not(.hero-bg),
+.screening .film .still {
+  z-index: 1;
+}
+.screening .film .still {
   isolation: isolate;
   background: radial-gradient(
     ellipse at 72% 50%,
@@ -136,7 +149,7 @@
   overflow: hidden;
   text-align: left;
 }
-.film .still:focus-visible {
+.screening .film .still:focus-visible {
   outline-offset: -5px;
 }
 .still:before,
@@ -285,7 +298,7 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url(/aulas.png) no-repeat;
+  background: url(/temas.png) no-repeat;
   background-size: 300% 200%;
   filter: hue-rotate(var(--hue));
   transition: transform 0.6s;
@@ -606,11 +619,19 @@
   max-width: none;
   height: 100%;
   z-index: 2;
-  --orbit-radius: clamp(64px, 12vw, 132px);
+  --orbit-radius: clamp(94px, 15vw, 146px);
+}
+@media (max-width: 800px) {
+  .machine .sete-radial-timeline > span:nth-of-type(3) { display: none; }
+}
+.machine .sete-radial-timeline > span:nth-of-type(3) {
+  max-width: 110px;
+  text-shadow: 0 1px 6px black;
 }
 .machine .sete-radial-timeline button {
   width: auto;
   min-width: 96px;
+  max-width: 134px;
   padding: 6px 10px;
   background: #060809ee;
   border-radius: 999px;
@@ -766,3 +787,38 @@
     grid-template-columns: 1fr;
   }
 }
+
+.sales .comparison-card {
+  background: radial-gradient(ellipse at 85% 0%, #ffffff0c, transparent 60%), #030303;
+}
+.sales .comparison-full {
+  background: radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--brand) 15%,transparent),transparent 62%),#030303;
+}
+.comparison-full .comparison-list {flex:1;align-content:start}
+.comparison-more summary {cursor:pointer; padding:18px 0; border-block:1px solid #ffffff24; color:var(--brand)}
+.sales .comparison-more .comparison-table {min-width:0;table-layout:fixed;overflow-wrap:anywhere}
+.sales .comparison-more :is(th,td) {padding:12px clamp(4px,1vw,16px)}
+.sales .sete-liquid-wordmark .wordmark-pane {
+  display:grid;place-items:center;overflow:hidden;
+  width:100%;border-radius:22px;isolation:isolate;
+  position:relative; padding:clamp(28px,5vw,70px) 0;
+}
+.wordmark-pane::before {
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(110deg,transparent 0 6px,#fff1 7px,transparent 8px);
+  mask-image:linear-gradient(100deg,#000,transparent 40%,#000);
+}
+.wordmark-pane span {
+  font:italic 700 clamp(80px,21vw,280px)/1.2 var(--display);
+  letter-spacing:-.045em;padding:0 .21em .12em 0;
+  background:linear-gradient(175deg,#fff 14%,#939a9d 42%,#37383c 50%,#fff 51%,var(--brand) 87%);
+  background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 #fff5) drop-shadow(0 10px 12px #000);
+}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .wordmark-pane span {background-size:100% 145%; animation:glasslight linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+    @keyframes glasslight {from{background-position:50% 100%}to{background-position:50% 25%}}
+  }
+}
+@media(forced-colors:active){.wordmark-pane span{color:CanvasText}}

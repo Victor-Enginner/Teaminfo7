@@ -44,7 +44,7 @@ export const offer = {
   use: "Abrir meu painel",
   bad: "Não foi possível ativar o passe. Tente novamente.",
   plus: "Ver planos pagos",
-  per: "de acesso",
+  per: "por 30 dias",
   high: "Melhor preço por dia",
   demo: "Amostra de aula",
   app: "Entrar na plataforma",

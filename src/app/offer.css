@@ -451,3 +451,79 @@ html .sales #planos {
     padding-bottom: 96px;
   }
 }
+
+.captcha-box {
+  margin-top: 20px;
+  text-align: left;
+}
+.captcha-box label {
+  margin-top: 0;
+}
+.captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 9px;
+}
+.captcha-img {
+  flex: 1;
+  min-height: 68px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #121415;
+  border: 1px solid #ffffff20;
+  color: #b7baba;
+  font-size: 13px;
+  overflow: hidden;
+}
+.captcha-img img {
+  display: block;
+  width: 228px;
+  height: 68px;
+}
+.captcha-refresh {
+  width: 48px;
+  height: 68px;
+  border-radius: 14px;
+  border: 1px solid #ffffff20;
+  background: #161717;
+  color: #f3f3f3;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.captcha-refresh:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.turnstile-slot {
+  margin-top: 12px;
+}
+.verify-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.gate .captcha-box input {
+  display: block;
+  border-radius: 14px;
+  background: #161717;
+  border: 1px solid #ffffff20;
+  height: 50px;
+  width: 100%;
+  margin-top: 9px;
+  padding: 0 16px;
+  font-size: 16px;
+  color: #f3f3f3;
+}

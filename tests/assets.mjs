@@ -47,7 +47,7 @@ try {
       width,
       await p.locator(".nc-scene").getAttribute("data-gl"),
     );
-    for (const i of [0, 1, 2, 3]) {
+    for (const i of [0, 1, 2]) {
       await p.getByRole("radio").nth(i).check();
       const price = (await p.locator(".amount").innerText())
         .split("\n")[0]
@@ -71,7 +71,7 @@ try {
     await p.keyboard.press("Space");
     await p.waitForSelector("html[data-palette=red]");
     await p.locator(".picker a").click();
-    await p.waitForURL("**/entrar?plano=mensal");
+    await p.waitForURL("**/entrar?plano=avancado");
     assert.deepEqual(errors, []);
     console.log(width, "OK");
     await p.close();

@@ -7,7 +7,7 @@ import { Reveal } from "./reveal";
 
 export function Comparison() {
   return (
-    <Reveal as="section" id="comparativo" className="wrap comparison">
+    <Reveal as="section" id="comparativo" className="wrap comparison living living-compare">
       <small>{c.label}</small>
       <h2>{c.title}</h2>
       <p className="comparison-lead">{c.lead}</p>
@@ -60,12 +60,14 @@ export function Comparison() {
         </article>
       </div>
 
-      <div className="comparison-table-wrap">
+      <details className="comparison-more">
+        <summary>{c.expand}</summary>
+        <div className="comparison-table-wrap">
         <table className="comparison-table">
           <caption className="sr-only">{c.label}</caption>
           <thead>
             <tr>
-              <th scope="col">Critério</th>
+              <th scope="col">{c.column}</th>
               <th scope="col">{c.free.name}</th>
               <th scope="col">{c.full.name}</th>
             </tr>
@@ -83,7 +85,7 @@ export function Comparison() {
       </div>
 
       <div className="comparison-periods">
-        <strong>Escolher o período</strong>
+        <strong>{c.periodLabel}</strong>
         <ul>
           {c.periods.map((period) => (
             <li key={period.slug}>
@@ -96,6 +98,7 @@ export function Comparison() {
           ))}
         </ul>
       </div>
+      </details>
     </Reveal>
   );
 }

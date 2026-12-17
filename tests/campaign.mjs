@@ -49,13 +49,32 @@ try {
     );
     await p.locator(".still").click();
     await p.waitForFunction(
-      () => document.querySelector(".film video").currentTime > 0,
+      () => document.querySelector(".film video:not(.hero-bg)").currentTime > 0,
     );
-    await p.locator(".film video").evaluate((v) => v.pause());
+    await p.locator(".siri-live").waitFor({state:"attached"});
+    await p.locator(".film video:not(.hero-bg)").evaluate((v) => v.pause());
+    await p.locator(".siri-live").waitFor({state:"detached"});
+    assert.ok(await p.locator(".film video:not(.hero-bg)").evaluate(v=>v.controls));
+    assert.equal(await p.locator('.machine[aria-hidden=true]').count(),0);
+    const orbit = p.locator(".sete-radial-timeline button");
+    await orbit.first().focus();
+    await p.keyboard.press("ArrowRight");
+    assert.equal(await orbit.nth(1).getAttribute("aria-current"),"step");
+    assert.match(await p.locator(".chapter").innerText(), /DNS/);
+    await p.keyboard.press("ArrowLeft");
     await p.locator(".rail button").nth(1).click();
     assert.match(await p.locator(".chapter").innerText(), /DNS/);
+    await shot("comparativo", ".comparison-grid");
+    for(const selector of [".film", ".comparison", ".script-copy"]){
+      const opacity=await p.locator(selector).first().evaluate(el=>Number(getComputedStyle(el).opacity));
+      assert.ok(opacity>0, selector+" invisível");
+    }
+    await p.locator(".comparison-more summary").click();
+    assert.equal(await p.locator(".comparison-periods a").count(),3);
+    assert.ok(await p.locator(".comparison-table-wrap").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await shot("rodape","footer.sete-liquid-wordmark");
     await shot("precos", ".offer-grid");
-    for (const [i, slug] of ["12h", "24h", "semanal", "mensal"].entries()) {
+    for (const [i, slug] of ["basico", "intermediario", "avancado"].entries()) {
       await p.getByRole("radio").nth(i).check();
       assert.equal(
         await p.locator(".picker a").getAttribute("href"),
@@ -68,12 +87,16 @@ try {
       ),
     );
     if (width === 1280) {
-      for (const slug of ["12h", "24h", "semanal", "mensal", "teste"]) {
+      for (const slug of ["basico", "intermediario", "avancado", "teste"]) {
         const response = await p.request.get(
           slug === "teste" ? "/experimentar" : "/checkout/" + slug,
           { maxRedirects: 0 },
         );
-        assert.equal(response.headers().location, "/entrar?plano=" + slug);
+        const target = new URL(
+          response.headers().location || "",
+          baseUrl,
+        );
+        assert.equal(target.pathname + target.search, "/entrar?plano=" + slug);
       }
     }
     assert.deepEqual(errors, []);

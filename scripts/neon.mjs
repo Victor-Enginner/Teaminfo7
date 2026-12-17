@@ -22,6 +22,12 @@ try {
     "payment",
     "leads",
     "trials",
+    "migrations/0002_security",
+    "migrations/0003_admin",
+    "migrations/0004_plans",
+    "migrations/0005_rate_limit",
+    "migrations/0006_audit_log",
+    "migrations/0007_email_verification_and_captcha",
   ]) {
     const sql = readFileSync("database/" + name + ".sql", "utf8")
       .trim()

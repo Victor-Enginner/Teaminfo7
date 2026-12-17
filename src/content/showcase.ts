@@ -20,6 +20,7 @@ export const showcase = {
       body: "Siga o caminho de uma requisição, do DNS ao HTTPS. Compare os tempos de resposta e descubra onde investigar a demora.",
     },
   ],
+  compare: "Comparar acessos",
   trial: "Conhecer o SETE grátis por 24h",
   payment: "Acesso completo a partir de",
   poster: "Por dentro",

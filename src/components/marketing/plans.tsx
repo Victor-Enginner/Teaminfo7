@@ -5,20 +5,20 @@ import { VitraCta } from "@/components/ui/vitra-cta";
 import { WaterPass } from "@/components/ui/water-card";
 import { Check, Fingerprint } from "lucide-react";
 import { showcase as s } from "@/content/showcase";
-import { plans } from "@/content/plans";
+import { planFeatures, plans } from "@/content/plans";
 import { offer as o } from "@/content/offer";
 import Radio from "@/components/ui/glass-radio-group";
 import { TrialLink } from "./offer";
 import { Reveal } from "./reveal";
 export function Plans({ expired = false }: { expired?: boolean }) {
-  const [index, set] = useState(3);
+  const [index, set] = useState(2);
   const [slug, label, cents] = plans[index];
   const price = (cents / 100).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
   });
   return (
-    <Reveal as="section" id="planos">
+    <Reveal as="section" id="planos" className="living living-plans">
       <small>{s.full}</small>
       <h2>
         {s.title} <em>{s.accent}</em>
@@ -46,7 +46,7 @@ export function Plans({ expired = false }: { expired?: boolean }) {
             onChange={set}
           />
           <ul>
-            {o.features.map((x) => (
+            {planFeatures[slug].map((x) => (
               <li key={x}>
                 <Check size={17} />
                 {x}

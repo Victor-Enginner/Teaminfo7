@@ -1,3 +1,4 @@
+import { Studio } from "@/components/members/studio";
 import { session, getAccess } from "@/lib/access";
 import { Timer } from "@/components/members/timer";
 import { getTrial } from "@/lib/trial";
@@ -12,13 +13,18 @@ export const metadata = {
 export default async function Preview() {
   const user = await session("teste");
   const paid = await getAccess();
-  const trial = paid ? null : await getTrial(user.id);
-  if (!paid && !trial?.seconds)
-    redirect(trial ? "/planos?teste=fim" : "/experimentar");
+  if (paid) redirect("/app");
+  if (!user.email_verified_at) {
+    redirect("/verificar-email?plano=teste&status=verify_needed");
+  }
+  const trial = await getTrial(user.id);
+  if (!trial?.seconds) redirect(trial ? "/planos?teste=fim" : "/experimentar");
   return (
     <>
       {trial && <Timer seconds={trial.seconds} />}
-      <MemberPreview background={process.env.MEMBER_BACKGROUND_URL} />
+      <MemberPreview background={process.env.MEMBER_BACKGROUND_URL}>
+        <Studio trial available={[]} />
+      </MemberPreview>
     </>
   );
 }

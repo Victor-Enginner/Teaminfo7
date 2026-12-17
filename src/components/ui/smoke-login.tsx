@@ -9,6 +9,7 @@ import Image from "next/image";
 import { auth } from "@/content/auth";
 import { offer as o } from "@/content/offer";
 import { site } from "@/content/site";
+import { CaptchaField } from "@/components/auth/captcha";
 import { ThinkingOrb } from "./thinking-orbs";
 function Submit({ title }: { title: string }) {
   const { pending } = useFormStatus();
@@ -83,6 +84,7 @@ export function SmokeLogin({
             {visible ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
+        {signup && <CaptchaField kind="signup" />}
         <Submit title={signup ? auth.signup : auth.enter} />
         <p>
           {signup ? o.hasAccount : o.noAccount}{" "}

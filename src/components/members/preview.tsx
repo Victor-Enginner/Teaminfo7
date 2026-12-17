@@ -15,7 +15,22 @@ import { site } from "@/content/site";
 import { preview as t } from "@/content/preview";
 import Image from "next/image";
 import Link from "next/link";
-export function MemberPreview({ background }: { background?: string }) {
+import { studio as s } from "@/content/studio";
+import { MistCard } from "@/components/ui/mist-card";
+export function MemberPreview({
+  background = "/sinal-fundo.mp4",
+  member,
+  children,
+}: {
+  background?: string;
+  children: React.ReactNode;
+  member?: {
+    level: number;
+    plan: string;
+    until: string;
+    lessons: { id: string; nivel: number }[];
+  };
+}) {
   const [source, setSource] = useState(background),
     [paused, pause] = useState(true),
     [active, pick] = useState(0),
@@ -26,7 +41,12 @@ export function MemberPreview({ background }: { background?: string }) {
     input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion:reduce)");
-    const update = () => pause(motion.matches);
+    const update = () =>
+      pause(
+        motion.matches ||
+          !!(navigator as Navigator & { connection?: { saveData?: boolean } })
+            .connection?.saveData,
+      );
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
@@ -69,9 +89,11 @@ export function MemberPreview({ background }: { background?: string }) {
         <nav>
           <a href="#topo">{t.home}</a>
           <a href="#aulas">{t.lessons}</a>
+          <a href="#ferramentas">{s.tools}</a>
+          {member && <Link href="/app/comunidade">{s.group}</Link>}
         </nav>
-        <small>{t.preview}</small>
-        <span>{t.level}</span>
+        <small>{member?.plan ?? t.preview}</small>
+        <span>{member ? s.level + " " + member.level : t.level}</span>
       </header>
       <div className="cinema">
         {source && !error ? (
@@ -79,6 +101,7 @@ export function MemberPreview({ background }: { background?: string }) {
             aria-hidden
             key={source}
             ref={video}
+            preload="none"
             muted
             playsInline
             loop
@@ -95,20 +118,30 @@ export function MemberPreview({ background }: { background?: string }) {
         <div className="emblem">
           <Image
             priority
-            width={1280}
-            height={1280}
-            sizes="(max-width:700px) 64vw, 26vw"
-            src="/mask.png"
+            width={2048}
+            height={920}
+            sizes="100vw"
+            src="/penthouse.png"
             alt=""
           />
         </div>
-        <div className="greeting">
-          <p>{t.welcome}</p>
-          <h1>{site.brand}</h1>
-          <button onClick={() => open(0)}>
-            <Play size={16} fill="currentColor" />
-            {t.intro}
-          </button>
+        <div className="greeting flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p>{t.welcome}</p>
+            <h1>{site.brand}</h1>
+            {member && (
+              <small>
+                {s.expires} {member.until}
+              </small>
+            )}
+          </div>
+          <div className="flex items-center gap-4">
+            <MistCard />
+            <button onClick={() => open(0)}>
+              <Play size={16} fill="currentColor" />
+              {s.start}
+            </button>
+          </div>
         </div>
         <div className="controls">
           <input
@@ -132,13 +165,13 @@ export function MemberPreview({ background }: { background?: string }) {
           >
             <Upload size={17} />
           </button>
-          {source && (
+          {source?.startsWith("blob:") && (
             <button
               aria-label={t.reset}
               title={t.reset}
               onClick={() => {
                 fail(false);
-                setSource(undefined);
+                setSource(background);
               }}
             >
               <RotateCcw size={17} />
@@ -156,7 +189,7 @@ export function MemberPreview({ background }: { background?: string }) {
       </div>
       <section id="aulas">
         <div className="row-title">
-          <h2>{t.track}</h2>
+          <h2>{member ? s.library : t.track}</h2>
           <button aria-label={t.prev} onClick={() => move(-1)}>
             <ChevronLeft />
           </button>
@@ -178,7 +211,9 @@ export function MemberPreview({ background }: { background?: string }) {
                 {t.lesson} 0{i + 1}
               </small>
               <strong>{title}</strong>
-              {i > 2 && (
+              {(member
+                ? !member.lessons.some((l) => l.nivel === i + 1)
+                : i > 2) && (
                 <LockKeyhole
                   className="lock"
                   size={18}
@@ -189,6 +224,7 @@ export function MemberPreview({ background }: { background?: string }) {
           ))}
         </div>
       </section>
+      {children}
       <dialog
         onClose={() => modal.current?.querySelector("video")?.pause()}
         ref={modal}
@@ -200,16 +236,38 @@ export function MemberPreview({ background }: { background?: string }) {
         <small>{t.note}</small>
         <h2>{t.topics[active][0]}</h2>
         <p>{t.topics[active][1]}</p>
+        {member &&
+          member.lessons
+            .filter((l) => l.nivel === active + 1)
+            .map((l) => (
+              <Link
+                className="lesson-open"
+                href={"/app/aulas/" + l.id}
+                key={l.id}
+              >
+                {t.lesson} {active + 1}
+              </Link>
+            ))}
         {active === 0 ? (
           <video
             controls
+            controlsList="nodownload"
+            disablePictureInPicture
             playsInline
             preload="none"
-            src="/intro.mp4"
+            src="/api/app/intro"
             onEnded={() => modal.current?.close()}
           />
+        ) : member ? (
+          !member.lessons.some((l) => l.nivel === active + 1) && (
+            <p>{s.locked}</p>
+          )
         ) : (
-          active > 2 && <p>{site.locked}</p>
+          active > 2 && (
+            <Link className="lesson-open" href="/planos">
+              {s.plan}
+            </Link>
+          )
         )}
       </dialog>
     </main>

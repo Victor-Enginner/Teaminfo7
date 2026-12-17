@@ -10,6 +10,12 @@ for (const file of [
   "payment",
   "leads",
   "trials",
+  "migrations/0002_security",
+  "migrations/0003_admin",
+  "migrations/0004_plans",
+  "migrations/0005_rate_limit",
+  "migrations/0006_audit_log",
+  "migrations/0007_email_verification_and_captcha",
 ])
   await db.exec(readFileSync("database/" + file + ".sql", "utf8"));
 const dbPort = Number(process.env.DEMO_DB_PORT || "5468");

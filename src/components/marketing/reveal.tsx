@@ -53,8 +53,8 @@ export function Reveal({
     id,
     className,
     style,
-    initial: still ? false : { opacity: 0, y: 24 },
-    whileInView: still ? undefined : { opacity: 1, y: 0 },
+    initial: false,
+    whileInView: still ? undefined : { opacity: [0.72, 1], y: [18, 0] },
     viewport: { once: true, margin: "-10% 0px -10% 0px" },
     transition: { duration: 0.7, delay, ease: EASE },
   } as const;
@@ -75,8 +75,8 @@ export function ChoreoLine() {
     <motion.div
       aria-hidden
       className="choreo-line wrap"
-      initial={still ? false : { scaleX: 0, opacity: 0 }}
-      whileInView={still ? undefined : { scaleX: 1, opacity: 1 }}
+      initial={false}
+      whileInView={still ? undefined : { scaleX: [0.12, 1], opacity: [0.3, 1] }}
       viewport={{ once: true, margin: "-8% 0px -8% 0px" }}
       transition={{ duration: 0.9, ease: EASE }}
     />

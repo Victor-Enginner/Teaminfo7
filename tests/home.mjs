@@ -38,7 +38,7 @@ try {
       `Build não encontrado em ${DIST}. Rode: $env:SETE_DIST='${DIST}'; npm.cmd run build`,
     );
     const port = await freePort();
-    baseUrl = `http://127.0.0.1:${port}`;
+    baseUrl = `http://localhost:${port}`;
     console.log(`Subindo build ${DIST} em ${baseUrl}`);
     child = spawn(
       process.execPath,

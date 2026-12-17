@@ -25,11 +25,11 @@ export const paid = z.object({
 });
 export const mode = () => process.env.ABACATEPAY_MODE === "test";
 export function ready() {
-  return (
+  return Boolean(
     ["test", "live"].includes(process.env.ABACATEPAY_MODE ?? "") &&
-    process.env.ABACATEPAY_API_KEY &&
-    process.env.ABACATEPAY_WEBHOOK_SECRET &&
-    process.env.ABACATEPAY_PUBLIC_KEY
+      process.env.ABACATEPAY_API_KEY &&
+      process.env.ABACATEPAY_WEBHOOK_SECRET &&
+      process.env.ABACATEPAY_PUBLIC_KEY,
   );
 }
 function same(a: string, b: string) {
@@ -66,4 +66,7 @@ export async function gateway(path: string, body?: object) {
   return (await response.json()).data;
 }
 export const fail = (status = 400) =>
-  Response.json({ error: pix.error }, { status });
+  Response.json(
+    { error: pix.error },
+    { status, headers: { "Cache-Control": "no-store" } },
+  );

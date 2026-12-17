@@ -13,6 +13,8 @@ export default function Video() {
       <p>{f.lead}</p>
       <video
         controls
+        controlsList="nodownload"
+        disablePictureInPicture
         playsInline
         preload="none"
         poster={f.poster}

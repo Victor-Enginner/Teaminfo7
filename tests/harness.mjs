@@ -3,7 +3,7 @@
 // sem porta fixa espalhada pelos arquivos.
 
 export const TEST_URL = (process.env.TEST_URL || "").replace(/\/+$/, "");
-export const baseUrl = TEST_URL || "http://127.0.0.1:3076";
+export const baseUrl = TEST_URL || "http://localhost:3076";
 export const externalServer = Boolean(TEST_URL);
 
 export function freePort() {

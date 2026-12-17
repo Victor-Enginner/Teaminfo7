@@ -1,0 +1,2 @@
+[build]
+  command = "node scripts/apply-security-migrations.mjs && npm run build"

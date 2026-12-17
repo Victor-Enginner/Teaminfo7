@@ -22,6 +22,7 @@ export const funnel = {
   submit: "Abrir meu checklist",
   invalid: "Confira o e-mail e a autorização.",
   offline: "Cadastro indisponível. Tente mais tarde.",
+  rate: "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
   checklist: [
     "Defina para quem é a página e qual ação ela deve facilitar.",
     "Escreva um título curto que explique o benefício.",

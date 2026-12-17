@@ -34,7 +34,7 @@ export function TrialLink() {
 export function Offer() {
   const reduce = useReducedMotion();
   return (
-    <section className="pitch" id="visita">
+    <section className="pitch living living-pitch" id="visita">
       <Reveal>
         <small>{s.label}</small>
         <h2>

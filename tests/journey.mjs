@@ -27,6 +27,8 @@ try {
     p.on("pageerror", (error) => console.log(error.message));
     await p.goto(baseUrl + "/", { timeout: 90000 });
     await p.locator(".scene").evaluate((el) => el.decode());
+    await p.waitForFunction(() => sessionStorage.getItem("sete-abertura") === "1");
+    await p.evaluate(() => new Promise(resolve => requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     await p.locator(".signal-cut").waitFor({state:"detached"});
     assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
     await p.screenshot({ path: "hero-" + width + ".jpg", quality: 90 });
@@ -41,13 +43,11 @@ try {
     await tap(p, p.locator(".switch button").first());
     assert.match(await p.locator(".chapter").innerText(), /primeira conexão/i);
     await tap(p, p.locator(".extras > summary"));
-    await tap(p, p.locator(".board button").nth(3));
+    const node = p.locator('.extras [data-node="ethereum"]:visible');
+    await tap(p, node);
     await p.waitForTimeout(950);
-    assert.equal(
-      await p.locator(".board button").nth(3).getAttribute("aria-pressed"),
-      "true",
-    );
-    await p.locator(".network").screenshot({ path: "chip-" + width + ".jpg" });
+    assert.equal(await node.getAttribute("aria-pressed"), "true");
+    await p.locator(".extras").screenshot({ path: "chip-" + width + ".jpg" });
     await p.close();
     console.log(width, "OK");
   }

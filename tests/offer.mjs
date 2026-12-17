@@ -15,7 +15,7 @@ try {
     await p.goto("/planos");
     await p.waitForSelector(".pass");
     await p.screenshot({ path: "precos-" + width + ".jpg", quality: 94 });
-    for (const [i, slug] of ["12h", "24h", "semanal", "mensal"].entries()) {
+    for (const [i, slug] of ["basico", "intermediario", "avancado"].entries()) {
       await p.getByRole("radio").nth(i).check();
       await p.waitForSelector('a[href="/checkout/' + slug + '"]');
     }

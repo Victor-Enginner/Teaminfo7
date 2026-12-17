@@ -1,13 +1,21 @@
 import { requireAccess } from "@/lib/access";
+import { transaction } from "@/lib/db";
 import { funnel as f } from "@/content/funnel";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { z } from "zod";
 export default async function Community() {
   await requireAccess();
+  const saved = await transaction(null, async (c) =>
+    (
+      await c.query<{ value: { telegram?: string | null; whatsapp?: string | null } }>(
+        "select value from settings where key='groups' and deleted_at is null",
+      )
+    ).rows[0]?.value,
+  ).catch(() => undefined);
   const links = [
-    process.env.TELEGRAM_INVITE_URL,
-    process.env.WHATSAPP_INVITE_URL,
+    saved?.telegram || process.env.TELEGRAM_INVITE_URL,
+    saved?.whatsapp || process.env.WHATSAPP_INVITE_URL,
   ].map((value, i) => {
     const result = z
       .url({

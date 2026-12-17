@@ -1,0 +1,109 @@
+.studio-set {
+  margin: 0 auto !important;
+  padding: 40px 5vw 56px !important;
+  color: white;
+  scroll-margin-top: 75px;
+}
+.studio-set h2 {
+  font:
+    700 clamp(24px, 3vw, 44px) Arial,
+    sans-serif;
+  letter-spacing: -0.045em;
+  margin: 0 0 22px;
+}
+.studio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  font-family: Arial, sans-serif;
+}
+.studio-grid > :is(a, article) {
+  background: #060606;
+  border: 1px solid #ffffff25;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition:
+    border-color 0.3s,
+    transform 0.4s;
+}
+.studio-grid span {
+  display: block;
+  background: url(/estudio.png) no-repeat;
+  background-size: 300% 100%;
+  aspect-ratio: 1.05;
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.studio-grid strong,
+.studio-grid p,
+.studio-grid small {
+  margin: 0 20px;
+}
+.studio-grid strong {
+  font-size: clamp(19px, 1.7vw, 30px);
+  letter-spacing: -0.04em;
+  margin-top: -32px;
+  position: relative;
+}
+.studio-grid p {
+  font-size: 15px !important;
+  line-height: 1.5;
+  color: #c4c6ca;
+  margin-block: 9px 20px;
+}
+.studio-grid small {
+  color: var(--brand);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: auto;
+  padding-bottom: 22px;
+  font: 600 12px var(--mono);
+}
+.studio-grid a:is(:hover, :focus-visible) {
+  border-color: var(--brand);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-grid a:hover {
+    transform: translateY(-6px);
+  }
+}
+@media (max-width: 700px) {
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+  .studio-grid span {
+    aspect-ratio: 1.8;
+    background-size: 300% auto;
+  }
+}
+.workbench {
+  max-width: 760px;
+  margin: auto;
+  padding: 95px 22px;
+  display: grid;
+  gap: 20px;
+}
+.workbench a,
+.workbench button {
+  color: var(--brand);
+}
+.workbench textarea,
+.workbench input,
+.workbench pre,
+.workbench button {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: #070707;
+  border: 1px solid #ffffff44;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.workbench h1 {
+  font:
+    700 clamp(28px, 5vw, 52px) Arial,
+    sans-serif;
+}

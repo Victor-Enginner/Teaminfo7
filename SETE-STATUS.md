@@ -191,3 +191,35 @@ Os créditos dos agentes OpenCode acabaram com os arquivos criados mas sem integ
 - **Tecla de tema no celular:** afastada do logo no cabeçalho (`left: calc(6vw + 104px)`, 58 px) e conferida a 360 e 390 px.
 - **Evidência:** `npm run lint` verde; build em `.next-sete-local` verde; `node tests/all.mjs` 12/13 antes do ajuste final da tecla (só `assets` falhou pela geometria do cabeçalho, corrigida depois), com `assets`, `journey`, `funnel`, `campaign` e `home` rodados de novo verdes. Capturas conferidas a 390 e 1280 em comparativo, plataforma, rodapé, cabeçalho e VSL tocando.
 - **Limites:** sem deploy de produção nesta etapa; sem preço, PIX ou regra de acesso alterados; sem segredos lidos.
+
+## Revisão visual local
+Correções de movimento reduzido, estado da VSL, mapa acessível, cores, navegação, comparativo e rodapé. Hero preservado. Sem deploy. A rota /app ainda contém apenas título após requireAccess, verificar entrega antes de vender.
+Arquivos alterados nesta revisão
+src/app/campaign.css
+src/components/marketing/comparison.tsx
+src/components/marketing/journey.tsx
+src/components/marketing/reveal.tsx
+src/components/marketing/showcase.tsx
+src/components/ui/dot-nav-dock.tsx
+src/components/ui/liquid-glass-wordmark.tsx
+src/components/ui/radial-orbital-timeline.tsx
+src/components/ui/siri-wave.tsx
+src/content/comparison.ts
+src/content/showcase.ts
+tests/campaign.mjs
+tests/journey.mjs
+tsconfig.json
+
+Comandos PowerShell de validação
+```
+npm.cmd run lint
+$env:SETE_DIST='.next-revisao'
+npm.cmd run build
+$env:DEMO_PORT='3082'
+$env:DEMO_DB_PORT='5482'
+node scripts/demo.mjs
+# Em outro terminal
+$env:TEST_URL='http://127.0.0.1:3082'
+node tests/campaign.mjs
+```
+Journey e campanha passaram no primeiro build em 3076 com node tests/all.mjs --only=journey,campaign. Campanha ampliada repetida no build final em 3082. Testes em Chrome emulado.

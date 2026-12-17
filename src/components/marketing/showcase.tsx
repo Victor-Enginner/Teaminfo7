@@ -18,6 +18,8 @@ const Warp = dynamic(() => import("@/components/ui/warp-carousel"), {
   ssr: false,
 });
 export function Screening({ choice }: { choice: number }) {
+  const reduce = useReducedMotion();
+  const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const route = s.routes[choice];
@@ -34,7 +36,7 @@ export function Screening({ choice }: { choice: number }) {
           ))}
         </div>
       </div>
-      <section className="screening" id="apresentacao" tabIndex={-1}>
+      <section className="screening living living-screen" id="apresentacao" tabIndex={-1}>
         <Reveal className="script-copy">
           <small>{route.tag}</small>
           <h2>
@@ -44,13 +46,30 @@ export function Screening({ choice }: { choice: number }) {
         </Reveal>
         <Reveal className="film" delay={0.12}>
           <video
+            aria-hidden
+            autoPlay={!reduce}
+            className="hero-bg"
+            disablePictureInPicture
+            loop
+            muted
+            playsInline
+            poster={funnel.poster}
+            preload={reduce ? "none" : "metadata"}
+            src={funnel.src}
+          />
+          <video
             ref={video}
-            controls={playing}
+            controls={started}
+            controlsList="nodownload"
+            disablePictureInPicture
             playsInline
             preload="none"
             src={funnel.src}
             aria-label={site.video}
-            onEnded={() => setPlaying(false)}
+            onPlaying={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onWaiting={() => setPlaying(false)}
+            onEnded={() => {setPlaying(false);setStarted(false)}}
           />
           {playing && (
             <SiriWave
@@ -60,16 +79,16 @@ export function Screening({ choice }: { choice: number }) {
               label={site.video}
             />
           )}
-          {!playing && (
+          {!started && (
             <button
               className="still"
               aria-label={s.watch}
               onClick={() => {
                 const player = video.current;
                 if (!player) return;
-                setPlaying(true);
+                setStarted(true);
                 void player.play().catch(() => {
-                  player.controls = true;
+                  setStarted(false);
                 });
               }}
             >
@@ -116,7 +135,7 @@ export function Library({ choice }: { choice: number }) {
         if (entry.isIntersecting) {
           io.disconnect();
           img.onload = () => ready(img);
-          img.src = "/aulas.png";
+          img.src = "/temas.png";
         }
       },
       { rootMargin: "450px" },
@@ -155,7 +174,7 @@ export function Library({ choice }: { choice: number }) {
     });
   }
   return (
-    <section id="modulos" className="library">
+    <section id="modulos" className="library living living-library">
       <Reveal className="wrap">
         <small>{s.preview}</small>
         <div className="lib-head">

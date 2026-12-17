@@ -50,8 +50,8 @@ export function LiquidGlassWordmark({
   }, []);
 
   const vars = {
-    "--glass-green": "var(--green, #45ff9c)",
-    "--glass-red": "var(--red, #ff434f)",
+    "--glass-green": "var(--brand, #45ff9c)",
+    "--glass-red": "var(--brand, #ff434f)",
     ...style,
   } as GlassVars;
 
@@ -79,7 +79,7 @@ export function LiquidGlassWordmark({
       style={vars}
     >
       <span
-        className="relative inline-flex min-h-14 items-center rounded-full border border-white/20 px-8 font-display text-3xl font-bold uppercase italic tracking-[0.18em] text-white"
+        className="wordmark-pane"
         style={glassStyle}
       >
         <span className="relative">{brand}</span>

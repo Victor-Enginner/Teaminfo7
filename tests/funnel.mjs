@@ -36,9 +36,9 @@ try {
     await page.screenshot({ path: "video-" + width + ".jpg" });
     await page.locator('a[href="/planos"]').click();
     await page.waitForURL("**/planos");
-    assert.equal(await page.locator("input[type=radio]").count(), 4);
+    assert.equal(await page.locator("input[type=radio]").count(), 3);
     await page.locator("input[type=radio]").first().check();
-    await page.waitForSelector('a[href="/checkout/12h"]');
+    await page.waitForSelector('a[href="/checkout/basico"]');
     console.log(width, duration, "OK");
     await page.close();
   }

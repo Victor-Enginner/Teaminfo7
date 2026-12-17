@@ -137,6 +137,7 @@ export function Journey({
           { id: "modulos", label: site.nav[1] },
           { id: "visita", label: s.label },
           { id: "plataforma", label: site.nav[0] },
+          { id: "comparativo", label: s.compare },
           { id: "planos", label: site.nav[2] },
           { id: "faq", label: site.nav[3] },
         ]}
@@ -199,7 +200,7 @@ export function Journey({
       >
         <div className="pinned">
           <div className="wrap sequence">
-            <div className="machine" aria-hidden>
+            <div className="machine">
               <Orbit advanced={choice === 1} />
               <RadialOrbitalTimeline
                 ariaLabel={j.map}

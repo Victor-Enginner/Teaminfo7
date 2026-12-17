@@ -87,9 +87,9 @@ export function RadialOrbitalTimeline({
   if (!steps.length) return null;
 
   const vars: OrbitVars = {
-    "--orbit-green": "var(--green, #45ff9c)",
+    "--orbit-green": "var(--brand, #45ff9c)",
     "--orbit-red": "var(--red, #ff434f)",
-    "--orbit-radius": "clamp(96px, 24vw, 150px)",
+
   };
 
   return (
@@ -101,7 +101,7 @@ export function RadialOrbitalTimeline({
       <span
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15"
-        style={{ boxShadow: "inset 0 0 32px rgba(69,255,156,0.08)" }}
+        style={{ boxShadow: "inset 0 0 32px color-mix(in srgb, var(--orbit-green) 8%, transparent)" }}
       />
       <span
         aria-hidden
@@ -131,7 +131,7 @@ export function RadialOrbitalTimeline({
               key={step.id}
               className="absolute left-1/2 top-1/2"
               style={{
-                transform: `translate(-50%, -50%) rotate(${angle}deg) translateX(var(--orbit-radius)) rotate(${-angle}deg)`,
+                transform: `translate(-50%, -50%) rotate(${angle}deg) translateX(var(--orbit-radius, 120px)) rotate(${-angle}deg)`,
               }}
             >
               <button
@@ -166,7 +166,7 @@ export function RadialOrbitalTimeline({
                 </span>
                 <span className="text-xs font-bold leading-tight">{step.label}</span>
                 {isActive ? (
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-neonGreen">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--orbit-green)]">
                     Atual
                   </span>
                 ) : null}

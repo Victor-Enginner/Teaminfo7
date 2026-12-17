@@ -2,9 +2,11 @@ import { funnel as f } from "@/content/funnel";
 import { auth } from "@/content/auth";
 import { Button } from "@/components/ui/button";
 import { transaction } from "@/lib/db";
+import { clientIp, limited } from "@/lib/rate-limit";
+import { validateEmailPolicy } from "@/lib/security/email-policy";
 import { z } from "zod";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import Link from "next/link";
 async function register(form: FormData) {
   "use server";
@@ -15,10 +17,14 @@ async function register(form: FormData) {
     })
     .safeParse(Object.fromEntries(form));
   if (!input.success) redirect("/captura?erro=dados");
+  if (await limited("lead:ip:" + clientIp(await headers()), 5, 600_000))
+    redirect("/captura?erro=limite");
+  const policy = await validateEmailPolicy(input.data.email, { checkMx: true });
+  if (!policy.ok) redirect("/captura?erro=dados");
   const ok = await transaction(null, (c) =>
     c.query(
       "insert into leads(email,consentimento) values($1,$2) on conflict(email) do nothing",
-      [input.data.email.toLowerCase(), f.consent],
+      [policy.email, f.consent],
     ),
   ).catch(() => null);
   if (!ok) redirect("/captura?erro=banco");
@@ -70,7 +76,13 @@ export default async function Capture({
               {f.consent}
             </label>
             {erro && (
-              <p role="alert">{erro === "dados" ? f.invalid : f.offline}</p>
+              <p role="alert">
+                {erro === "dados"
+                  ? f.invalid
+                  : erro === "limite"
+                    ? f.rate
+                    : f.offline}
+              </p>
             )}
             <Button>{f.submit}</Button>
           </form>

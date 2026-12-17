@@ -31,15 +31,9 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
-    ".next-audit/types/**/*.ts",
-    ".next-campanha/types/**/*.ts",
-    ".next-entrada/types/**/*.ts",
-    ".next-neon/types/**/*.ts",
-    ".next-seguro/types/**/*.ts",
-    ".next-sete-local/types/**/*.ts",
-    ".next-warp/types/**/*.ts",
     ".next/types/**/*.ts",
-    "next-env.d.ts"
+    "next-env.d.ts",
+    ".next-sete-local/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

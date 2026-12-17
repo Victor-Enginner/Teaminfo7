@@ -1,18 +1,21 @@
-// Comparativo entre o teste gratuito de 24h e o passe completo.
-// Preços, períodos e links de checkout vêm de plans.ts: nada é digitado à mão.
+// Comparativo entre o teste gratuito de 24h e o plano completo.
+// Preços, planos e links de checkout vêm de plans.ts: nada é digitado à mão.
 // Este arquivo só contém conteúdo; a montagem visual fica a cargo do integrador.
 import { plans } from "./plans";
 
 const brl = (cents: number) =>
   (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const [cheapest, , , longest] = plans;
-const shortestPeriod = cheapest[1];
+const cheapest = plans[0];
+const longest = plans[plans.length - 1];
 
 export const comparison = {
-  label: "Teste gratuito ou acesso completo",
+  expand: "Comparar item por item e ver todos os preços",
+  column: "Critério",
+  periodLabel: "Escolher o plano",
+  label: "Teste gratuito ou plano completo",
   title: "Veja o que cada escolha abre",
-  lead: "O teste de 24 horas mostra a plataforma por dentro. O passe completo libera as aulas, os materiais e a comunidade pelo período que você escolher.",
+  lead: "O teste de 24 horas mostra a plataforma por dentro. O plano completo libera o uso pelo período escolhido.",
 
   free: {
     tag: "Grátis",
@@ -37,39 +40,32 @@ export const comparison = {
   },
 
   full: {
-    tag: "Passe completo",
+    tag: "Plano completo",
     name: "Acesso completo",
     price: `A partir de ${brl(cheapest[2])}`,
     priceNote: "Pagamento único via Pix",
-    duration: `De ${shortestPeriod} a ${longest[1]}, conforme o plano`,
+    duration: `30 dias, de ${cheapest[1]} a ${longest[1]}`,
     unlocks: [
-      "Aulas disponíveis nos 3 módulos",
-      "120 materiais e 3 ferramentas",
-      "Acesso à área da comunidade",
+      "10 a 60 buscas por dia conforme o plano",
+      "Exportação CSV, TXT e exportações completas",
+      "Filtro de país, modos FAST/DEEP e análise de ameaças",
     ],
-    cta: { label: "Escolher meu acesso", href: "#planos" },
+    cta: { label: "Escolher meu plano", href: "#planos" },
   },
 
-  // Uma linha por critério: o que o teste gratuito faz e o que o passe completo faz.
+  // Uma linha por critério: o que o teste gratuito faz e o que o plano completo faz.
   rows: [
-    { criterion: "Painel por dentro", free: "Prévia", full: "Completo" },
-    { criterion: "Vídeo de introdução", free: "Sim", full: "Sim" },
-    { criterion: "Aulas dos módulos", free: "Bloqueadas", full: "Liberadas" },
-    {
-      criterion: "Materiais e ferramentas",
-      free: "Bloqueados",
-      full: "120 materiais e 3 ferramentas",
-    },
-    { criterion: "Comunidade", free: "Bloqueada", full: "Liberada" },
-    {
-      criterion: "Duração",
-      free: "24 horas após ativar",
-      full: `De ${shortestPeriod} a ${longest[1]}`,
-    },
+    { criterion: "Buscas por dia", free: "—", full: "10 a 60" },
+    { criterion: "Resultados por busca", free: "Prévia", full: "Ilimitados" },
+    { criterion: "Exportação", free: "Bloqueada", full: "CSV, TXT e completa" },
+    { criterion: "Filtro de país", free: "Bloqueado", full: "200+ países" },
+    { criterion: "Modos de busca", free: "Bloqueados", full: "FAST e DEEP" },
+    { criterion: "Análise de ameaças", free: "Bloqueada", full: "Automática" },
+    { criterion: "Duração", free: "24 horas após ativar", full: "30 dias" },
     { criterion: "Pagamento", free: "Nenhum", full: "Pagamento único via Pix" },
   ],
 
-  // Cada período tem seu próprio CTA, apontando para o checkout do plano.
+  // Cada plano tem seu próprio CTA, apontando para o checkout do plano.
   periods: plans.map(([slug, label, cents]) => ({
     slug,
     label,

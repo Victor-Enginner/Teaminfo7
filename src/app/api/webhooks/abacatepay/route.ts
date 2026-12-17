@@ -1,7 +1,10 @@
 import { transaction } from "@/lib/db";
 import { valid, paid, mode, gateway, fail } from "@/lib/pix";
+import { clientIp, limited } from "@/lib/rate-limit";
 import { z } from "zod";
 export async function POST(req: Request) {
+  if (await limited("webhook:" + clientIp(req.headers), 120, 60_000))
+    return fail(429);
   const limit = 256 * 1024;
   if (Number(req.headers.get("content-length")) > limit) return fail(413);
   const reader = req.body?.getReader();

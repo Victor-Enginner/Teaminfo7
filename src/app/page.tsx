@@ -1,5 +1,5 @@
 import { showcase as copy } from "@/content/showcase";
-import { Circuit } from "@/components/marketing/circuit";
+import { FlashCircuitHub } from "@/components/ui/flash-circuit-hub";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Journey } from "@/components/marketing/journey";
@@ -20,11 +20,11 @@ export default function Home() {
     <Journey intro={<Intro />}>
       <details className="extras wrap">
         <summary>{copy.extra}</summary>
-        <Circuit />
+        <FlashCircuitHub />
       </details>
       <Comparison />
       <Plans />
-      <section id="faq">
+      <section id="faq" className="living living-faq">
         <h2>{s.nav[3]}</h2>
         {faq.map(([q, a]) => (
           <details className="border-t border-border py-5" key={q}>
@@ -36,10 +36,7 @@ export default function Home() {
           </details>
         ))}
       </section>
-      <LiquidGlassWordmark
-        className="wrap"
-        note={s.legal}
-      >
+      <LiquidGlassWordmark className="wrap" note={s.legal}>
         {s.links.map((l, i) => (
           <Link key={l} href={i ? "/privacidade" : "/termos"}>
             {l}

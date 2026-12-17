@@ -8,7 +8,7 @@ globalThis.fetch = async (url, config) => {
     ? {
         id,
         devMode: true,
-        amount: 990,
+        amount: 10000,
         brCode: "TESTE",
         brCodeBase64:
           "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
