@@ -15,13 +15,58 @@ import { site } from "@/content/site";
 import { Screening, Library } from "./showcase";
 import { showcase as s } from "@/content/showcase";
 import { Offer } from "./offer";
-import { Orbit } from "./orbit";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ChoreoLine } from "./reveal";
 import { DotNavDock } from "@/components/ui/dot-nav-dock";
-import { RadialOrbitalTimeline } from "@/components/ui/radial-orbital-timeline";
+import KeycapOrb, { type Keycap, type KeycapPalette } from "@/components/ui/keycap-orb";
+
+// Esfera de teclas do SETE: teclas mais importantes primeiro (centro).
+const ORB_KEYS: Keycap[] = [
+  { label: "SETE", finish: "cobalt", hotkey: "s" },
+  { label: "HTML", finish: "ink", hotkey: "h" },
+  { label: "CSS", finish: "ash", hotkey: "c" },
+  { label: "JS", finish: "ink", hotkey: "j" },
+  { icon: "bolt", finish: "glass" },
+  { label: "DNS", finish: "ink" },
+  { icon: "shield", finish: "ash" },
+  { icon: "code", finish: "ink" },
+  { icon: "terminal", finish: "ink" },
+  { icon: "layers", finish: "glass" },
+  { icon: "cube", finish: "glass" },
+  { icon: "folder", finish: "ash" },
+  { icon: "braces", finish: "ink" },
+  { icon: "slash", finish: "ash" },
+  { icon: "check", finish: "lime" },
+  { icon: "gear", finish: "ink" },
+  { icon: "search", finish: "ink" },
+  { icon: "at", finish: "glass" },
+  { label: "WEB", finish: "ink" },
+  { icon: "hash", finish: "cobalt" },
+  { icon: "star", finish: "ink" },
+  { icon: "arrow", finish: "ash" },
+  { label: "⌘", finish: "ash" },
+  { icon: "plus", finish: "cobalt" },
+  { label: "Esc", finish: "lime" },
+];
+
+const ORB_PALETTES: [KeycapPalette, KeycapPalette] = [
+  {
+    ink: { cap: "#0e1713", legend: "#9af5c6" },
+    ash: { cap: "#d9e6de", legend: "#0a3b28" },
+    glass: { cap: "#a9ffd0", legend: "#0c8f54" },
+    cobalt: { cap: "#17d97a", legend: "#042014" },
+    lime: { cap: "#d2ff7a", legend: "#223c06" },
+  },
+  {
+    ink: { cap: "#170e10", legend: "#ffb6ba" },
+    ash: { cap: "#eedcdc", legend: "#4a1014" },
+    glass: { cap: "#ffc2c6", legend: "#b0121c" },
+    cobalt: { cap: "#ff434f", legend: "#2a0508" },
+    lime: { cap: "#ffb15c", legend: "#3a1c02" },
+  },
+];
 function AudioToggle() {
   const sound = useRef<AudioContext | null>(null);
   const [on, toggle] = useState(false);
@@ -201,16 +246,18 @@ export function Journey({
         <div className="pinned">
           <div className="wrap sequence">
             <div className="machine">
-              <Orbit advanced={choice === 1} />
-              <RadialOrbitalTimeline
-                ariaLabel={j.map}
-                activeIndex={step}
-                onActiveChange={show}
-                steps={route.steps.map(([label, description], i) => ({
-                  id: route.name + "-" + i,
-                  label,
-                  description,
-                }))}
+              <KeycapOrb
+                key={choice}
+                keys={ORB_KEYS}
+                palette={ORB_PALETTES[choice]}
+                background={choice === 1 ? "#050203" : "#020504"}
+                glow={choice === 1 ? "#d92c37" : "#12c46d"}
+                rings={9}
+                scale={0.68}
+                speed={choice === 1 ? -0.7 : 0.7}
+                height="100%"
+                className="sete-keycap-orb"
+                aria-label="Esfera de teclas do SETE. Arraste para girar, clique em uma tecla ou digite."
               />
             </div>
             <div className="script">

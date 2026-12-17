@@ -368,9 +368,24 @@
   padding: 45px 0;
 }
 .immersion .machine {
-  width: min(100%, 440px);
-  max-width: 440px;
+  width: min(100%, 460px);
+  max-width: 460px;
   justify-self: center;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tone, var(--brand)) 30%, transparent);
+  box-shadow: 0 24px 70px #0009,
+    0 0 60px color-mix(in srgb, var(--tone, var(--brand)) 13%, transparent);
+}
+.machine .sete-keycap-orb {
+  height: 100%;
+  min-height: 0;
+  outline: none;
+}
+@media (max-width: 700px) {
+  .immersion .machine {
+    width: min(78vw, 320px);
+  }
 }
 .immersion .chapter {
   padding-top: 22px;

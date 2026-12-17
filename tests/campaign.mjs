@@ -56,13 +56,15 @@ try {
     await p.locator(".siri-live").waitFor({state:"detached"});
     assert.ok(await p.locator(".film video:not(.hero-bg)").evaluate(v=>v.controls));
     assert.equal(await p.locator('.machine[aria-hidden=true]').count(),0);
-    const orbit = p.locator(".sete-radial-timeline button");
-    await orbit.first().focus();
-    await p.keyboard.press("ArrowRight");
-    assert.equal(await orbit.nth(1).getAttribute("aria-current"),"step");
+    assert.equal(await p.locator(".machine .keycap-orb canvas, .machine .sete-keycap-orb canvas").count(), 1);
+    const rail = p.locator(".rail button");
+    await rail.nth(1).focus();
+    await p.keyboard.press("Enter");
+    assert.equal(await rail.nth(1).getAttribute("aria-current"),"step");
     assert.match(await p.locator(".chapter").innerText(), /DNS/);
-    await p.keyboard.press("ArrowLeft");
-    await p.locator(".rail button").nth(1).click();
+    await rail.first().click();
+    assert.match(await p.locator(".chapter").innerText(), /Arquitetura de rede/);
+    await rail.nth(1).click();
     assert.match(await p.locator(".chapter").innerText(), /DNS/);
     await shot("comparativo", ".comparison-grid");
     for(const selector of [".film", ".comparison", ".script-copy"]){
