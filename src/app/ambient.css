@@ -77,3 +77,45 @@
     display: none;
   }
 }
+
+/* Rodapé: quadro do seletor de moedas 3D + linha legal. */
+.sete-footer {
+  margin: 64px auto 40px;
+  padding-inline: 24px;
+}
+.sete-footer .sete-coin-rack {
+  min-height: 560px;
+  border: 1px solid color-mix(in srgb, var(--tone, var(--brand)) 34%, #1f1f26);
+  border-radius: 2px;
+  background: #07080a;
+}
+.sete-footer .sete-coin-rack h2 {
+  color: #ededed;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sete-footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 22px;
+  padding: 16px 4px 0;
+  font-size: 12px;
+  color: var(--muted, #7a7a85);
+}
+.sete-footer-meta nav {
+  display: flex;
+  gap: 18px;
+}
+.sete-footer-meta a {
+  color: #ededed;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 640px) {
+  .sete-footer .sete-coin-rack {
+    min-height: 660px;
+  }
+}

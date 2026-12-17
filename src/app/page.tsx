@@ -1,6 +1,5 @@
 import { showcase as copy } from "@/content/showcase";
 import { FlashCircuitHub } from "@/components/ui/flash-circuit-hub";
-import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Journey } from "@/components/marketing/journey";
 import { site as s } from "@/content/site";
@@ -9,7 +8,7 @@ import { faq } from "@/content/faq";
 import { Plans } from "@/components/marketing/plans";
 import { Intro } from "@/components/marketing/intro";
 import { Comparison } from "@/components/marketing/comparison";
-import { LiquidGlassWordmark } from "@/components/ui/liquid-glass-wordmark";
+import { SiteFooter } from "@/components/marketing/footer";
 
 export const metadata = {
   title: s.brand + " | " + s.badge,
@@ -36,13 +35,7 @@ export default function Home() {
           </details>
         ))}
       </section>
-      <LiquidGlassWordmark className="wrap" note={s.legal}>
-        {s.links.map((l, i) => (
-          <Link key={l} href={i ? "/privacidade" : "/termos"}>
-            {l}
-          </Link>
-        ))}
-      </LiquidGlassWordmark>
+      <SiteFooter />
     </Journey>
   );
 }

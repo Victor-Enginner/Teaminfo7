@@ -74,7 +74,9 @@ try {
     await p.locator(".comparison-more summary").click();
     assert.equal(await p.locator(".comparison-periods a").count(),3);
     assert.ok(await p.locator(".comparison-table-wrap").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    await shot("rodape","footer.sete-liquid-wordmark");
+    await shot("rodape","footer.sete-footer");
+    assert.equal(await p.locator(".sete-coin-rack canvas").count(), 1);
+    assert.equal(await p.locator(".sete-footer-meta a").count(), 2);
     await shot("precos", ".offer-grid");
     for (const [i, slug] of ["basico", "intermediario", "avancado"].entries()) {
       await p.getByRole("radio").nth(i).check();
