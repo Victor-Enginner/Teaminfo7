@@ -8,7 +8,11 @@ import {
 import { clientIp, limited } from "@/lib/rate-limit";
 import { verifyChallengeInput } from "@/lib/security/captcha";
 import { validateEmailPolicy } from "@/lib/security/email-policy";
-import { sendVerificationEmail, canSendVerification } from "@/lib/security/mailer";
+import {
+  sendVerificationEmail,
+  canSendVerification,
+  notifyOwnerNewSignup,
+} from "@/lib/security/mailer";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -107,6 +111,14 @@ export function Form({
 
     if (authResult === undefined) redirect(path + "status=offline");
     if (!authResult) redirect(path + "status=error");
+
+    if (signup) {
+      await notifyOwnerNewSignup({
+        username,
+        email: email || null,
+        plan: slug || null,
+      });
+    }
 
     if (signup && !authResult.emailVerified && email) {
       if (canSendVerification()) {

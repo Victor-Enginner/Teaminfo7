@@ -16,9 +16,68 @@ function testOutboxEnabled() {
   );
 }
 
-/** Há como entregar o link de confirmação (Resend ou caixa de teste E2E). */
+/** O remetente Resend só entrega a qualquer destinatário se o domínio for verificado. */
+function hasVerifiedSender() {
+  const from = process.env.EMAIL_FROM?.trim();
+  return Boolean(
+    process.env.RESEND_API_KEY && from && !/@resend\.dev$/i.test(from.replace(/^.*<|>$/g, "")),
+  );
+}
+
+/** Há como entregar o link de confirmação (remetente verificado ou caixa de teste E2E). */
 export function canSendVerification() {
-  return isMailerConfigured() || testOutboxEnabled();
+  return hasVerifiedSender() || testOutboxEnabled();
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (ch) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] ?? ch,
+  );
+}
+
+/** Aviso interno ao dono do site. Sem domínio verificado, o Resend só entrega neste endereço. */
+export async function notifyOwnerNewSignup(info: {
+  username: string;
+  email: string | null;
+  plan?: string | null;
+}): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return;
+  const to = process.env.OWNER_NOTIFY_EMAIL?.trim() || "vassoraerodo1@gmail.com";
+  const from = process.env.EMAIL_FROM?.trim() || "onboarding@resend.dev";
+  const plan = info.plan ? `Plano: ${info.plan}` : "Sem plano selecionado";
+  const text = [
+    "Novo cadastro no SETE.",
+    "",
+    `Usuário: ${info.username}`,
+    `E-mail: ${info.email || "(não informado)"}`,
+    plan,
+    `Data: ${new Date().toISOString()}`,
+  ].join("\n");
+  try {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        subject: `SETE · Novo cadastro: ${info.username}`,
+        text,
+        html: `<div style="font-family:Arial,sans-serif;background:#0a0a0c;color:#ededed;padding:24px;border:1px solid #1f1f26;max-width:520px">
+          <h2 style="margin:0 0 12px;color:#45ff9c">SETE · Novo cadastro</h2>
+          <p style="line-height:1.6;color:#d0d0d6"><strong>Usuário:</strong> ${escapeHtml(info.username)}<br><strong>E-mail:</strong> ${escapeHtml(info.email || "(não informado)")}<br><strong>${escapeHtml(plan)}</strong></p>
+          <p style="font-size:12px;color:#7a7a85">${escapeHtml(new Date().toISOString())}</p>
+        </div>`,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch {
+    // Falha no aviso não deve bloquear o cadastro.
+  }
 }
 
 export function popTestVerificationUrl(
