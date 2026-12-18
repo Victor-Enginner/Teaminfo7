@@ -28,6 +28,7 @@ try {
     "migrations/0005_rate_limit",
     "migrations/0006_audit_log",
     "migrations/0007_email_verification_and_captcha",
+    "migrations/0008_username_and_scrypt",
   ]) {
     const sql = readFileSync("database/" + name + ".sql", "utf8")
       .trim()

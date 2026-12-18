@@ -6,13 +6,14 @@ type Entry = {
   dados: unknown;
   created_at: Date;
   email: string | null;
+  username: string | null;
 };
 
 export default async function Audit() {
   const entries = await adminRead(async (c) =>
     (
       await c.query(
-        `select a.id,a.evento,a.dados,a.created_at,u.email
+        `select a.id,a.evento,a.dados,a.created_at,u.email,u.username
          from audit_log a left join auth.users u on u.id=a.user_id
          order by a.created_at desc limit 100`,
       )
@@ -35,7 +36,7 @@ export default async function Audit() {
             {entries.map((e) => (
               <tr key={e.id}>
                 <td>{new Date(e.created_at).toLocaleString("pt-BR")}</td>
-                <td>{e.email ?? "—"}</td>
+                <td>{e.email ?? e.username ?? "—"}</td>
                 <td>{e.evento}</td>
                 <td><code>{JSON.stringify(e.dados)}</code></td>
               </tr>

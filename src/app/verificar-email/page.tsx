@@ -40,11 +40,13 @@ export default async function VerifyEmailPage({
   async function resend(form: FormData) {
     "use server";
     const activeUser = await session();
+    const activeEmail = activeUser.email;
+    if (!activeEmail) redirect("/planos");
     const hdrs = await headers();
     const ip = clientIp(hdrs);
     const back = "/verificar-email" + (slug ? "?plano=" + slug + "&" : "?");
 
-    if (isDisallowedEmailDomain(extractDomain(activeUser.email))) {
+    if (isDisallowedEmailDomain(extractDomain(activeEmail))) {
       redirect(back + "erro=email_blocked");
     }
 
@@ -66,14 +68,14 @@ export default async function VerifyEmailPage({
     });
     if (!captchaOk) redirect(back + "erro=captcha");
 
-    const token = await issueEmailVerification(activeUser.id, activeUser.email);
+    const token = await issueEmailVerification(activeUser.id, activeEmail);
     const verifyUrl =
       resolveOrigin(hdrs) +
       "/verificar-email/confirmar?token=" +
       token +
       (slug ? "&plano=" + encodeURIComponent(slug) : "");
 
-    const sent = await sendVerificationEmail(activeUser.email, verifyUrl);
+    const sent = await sendVerificationEmail(activeEmail, verifyUrl);
     if (!sent.ok) redirect(back + "erro=mail_offline");
     redirect(back + "status=verify_sent");
   }
@@ -87,7 +89,7 @@ export default async function VerifyEmailPage({
   return (
     <main className="gate">
       <form action={resend}>
-        <small>{user.email}</small>
+        <small>{user.email ?? user.username}</small>
         <MailCheck size={64} />
         <h1>{auth.verifyTitle}</h1>
         <p>{auth.verifyLead}</p>

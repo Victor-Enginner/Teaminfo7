@@ -17,14 +17,16 @@ async function activate() {
   if (!(await ensureEmailVerified(user))) {
     redirect("/verificar-email?plano=teste&status=verify_needed");
   }
-  if (isDisallowedEmailDomain(extractDomain(user.email))) {
+  if (user.email && isDisallowedEmailDomain(extractDomain(user.email))) {
     redirect("/verificar-email?plano=teste&erro=email_blocked");
   }
   const ip = clientIp(await headers());
   if (await limited("trial:ip:" + ip, 2, 86_400_000)) {
     redirect("/planos?teste=limite");
   }
-  const started = await startTrial(user.id, user.email, ip);
+  const trialKey =
+    user.email ?? `${user.username ?? user.id}@users.sete.invalid`;
+  const started = await startTrial(user.id, trialKey, ip);
   if (!started) redirect("/planos?teste=fim");
   redirect("/previa");
 }
@@ -35,7 +37,7 @@ export default async function Trial() {
   if (!(await ensureEmailVerified(user))) {
     redirect("/verificar-email?plano=teste&status=verify_needed");
   }
-  if (isDisallowedEmailDomain(extractDomain(user.email))) {
+  if (user.email && isDisallowedEmailDomain(extractDomain(user.email))) {
     redirect("/verificar-email?plano=teste&erro=email_blocked");
   }
   const trial = await getTrial(user.id);

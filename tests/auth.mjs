@@ -27,6 +27,7 @@ for (const file of [
   "migrations/0005_rate_limit",
   "migrations/0006_audit_log",
   "migrations/0007_email_verification_and_captcha",
+  "migrations/0008_username_and_scrypt",
 ]) {
   await db.exec(readFileSync("database/" + file + ".sql", "utf8"));
 }
@@ -130,6 +131,7 @@ try {
   await p.goto("/cadastro");
   await p.waitForFunction(() => Boolean(document.querySelector('input[name="pow_nonce"]')?.value));
   assert.equal(challengeCode.length, 5);
+  await p.fill("input[name=username]", "aluno.teste");
   await p.fill("input[type=email]", "aluno@sete-local.com.br");
   await p.fill("input[type=password]", "exemplo-teste-01");
   await p.fill("#captcha-answer", challengeCode);
@@ -151,6 +153,11 @@ try {
   console.log("Verificação de e-mail OK");
 
   await admin.connect();
+  const created = await admin.query(
+    "select username,password_hash from auth.users where email='aluno@sete-local.com.br'",
+  );
+  assert.equal(created.rows[0].username, "aluno.teste");
+  assert.match(created.rows[0].password_hash, /^s2\$131072\$8\$1\$/);
   await check("/previa", "/experimentar");
   await p.click(".gate button");
   await p.waitForURL("**/previa");
@@ -200,7 +207,7 @@ try {
 
   await p.context().clearCookies();
   await p.goto("/checkout/basico");
-  await p.fill("input[type=email]", "aluno@sete-local.com.br");
+  await p.fill("input[name=identifier]", "aluno@sete-local.com.br");
   await p.fill("input[type=password]", "exemplo-teste-01");
   await p.click("form button:not([type=button])");
   await p.waitForURL("**/checkout/basico");
@@ -211,6 +218,32 @@ try {
   await check("/admin", "/admin");
   await check("/admin/membros", "/admin/membros");
   await check("/app", "/app");
+
+  // Login por usuário (sem digitar o e-mail).
+  await p.context().clearCookies();
+  await p.goto("/entrar");
+  await p.fill("input[name=identifier]", "aluno.teste");
+  await p.fill("input[type=password]", "exemplo-teste-01");
+  await p.click("form button:not([type=button])");
+  await p.waitForURL("**/app");
+  console.log("Login por usuário OK");
+
+  // Cadastro só com usuário, sem e-mail.
+  await p.context().clearCookies();
+  challengeCode = "";
+  await p.goto("/cadastro");
+  await p.waitForFunction(() => Boolean(document.querySelector('input[name="pow_nonce"]')?.value));
+  await p.fill("input[name=username]", "sem.email");
+  await p.fill("input[type=password]", "exemplo-teste-02");
+  await p.fill("#captcha-answer", challengeCode);
+  await p.click("form button[type=submit]");
+  await p.waitForURL((u) => u.pathname === "/planos", { timeout: 12000 });
+  const onlyUser = await admin.query(
+    "select email,email_verified_at from auth.users where username='sem.email'",
+  );
+  assert.equal(onlyUser.rows[0].email, null);
+  assert.ok(onlyUser.rows[0].email_verified_at);
+  console.log("Cadastro só com usuário OK");
 } finally {
   await admin.end();
   await browser?.close();

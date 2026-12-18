@@ -32,6 +32,7 @@ try {
     "database/migrations/0005_rate_limit.sql",
     "database/migrations/0006_audit_log.sql",
     "database/migrations/0007_email_verification_and_captcha.sql",
+    "database/migrations/0008_username_and_scrypt.sql",
   ]) {
     await client.query(readFileSync(file, "utf8"));
   }

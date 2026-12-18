@@ -61,10 +61,37 @@ export function SmokeLogin({
         <h1>{signup ? o.signup : o.signin}</h1>
         <p>{trial ? o.trial : signup ? o.new : o.sub}</p>
         {children}
-        <label>
-          {auth.email}
-          <input name="email" autoComplete="email" type="email" required />
-        </label>
+        {signup ? (
+          <>
+            <label>
+              {auth.username}
+              <input
+                name="username"
+                autoComplete="username"
+                type="text"
+                minLength={3}
+                maxLength={32}
+                pattern="[A-Za-z0-9_.\\-]{3,32}"
+                required
+              />
+            </label>
+            <label>
+              {auth.emailOptional}
+              <input name="email" autoComplete="email" type="email" />
+            </label>
+          </>
+        ) : (
+          <label>
+            {auth.identifier}
+            <input
+              name="identifier"
+              autoComplete="username"
+              type="text"
+              maxLength={254}
+              required
+            />
+          </label>
+        )}
         <label htmlFor="pass">{auth.password}</label>
         <div className="password">
           <input

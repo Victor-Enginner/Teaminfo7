@@ -1,5 +1,4 @@
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -9,64 +8,171 @@ import { canSendVerification } from "./security/mailer";
 
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
-const derive = promisify(scrypt);
+
+// OWASP Password Storage: scrypt com custo 2^17, bloco 8, paralelismo 1.
+const SCRYPT_V2 = {
+  N: 131072,
+  r: 8,
+  p: 1,
+  keylen: 64,
+  maxmem: 256 * 1024 * 1024,
+};
+// Custo padrão do Node usado nos hashes antigos (migrados no próximo login).
+const SCRYPT_LEGACY = {
+  N: 16384,
+  r: 8,
+  p: 1,
+  keylen: 64,
+  maxmem: 64 * 1024 * 1024,
+};
+type ScryptParams = typeof SCRYPT_V2;
+
+function derivePassword(password: string, salt: string, params: ScryptParams) {
+  return new Promise<Buffer>((resolve, reject) => {
+    scrypt(
+      password,
+      salt,
+      params.keylen,
+      { N: params.N, r: params.r, p: params.p, maxmem: params.maxmem },
+      (error, key) => (error ? reject(error) : resolve(key)),
+    );
+  });
+}
+
+async function hashPassword(
+  password: string,
+  salt = randomBytes(16).toString("hex"),
+) {
+  const key = await derivePassword(password, salt, SCRYPT_V2);
+  return `s2$${SCRYPT_V2.N}$${SCRYPT_V2.r}$${SCRYPT_V2.p}$${salt}$${key.toString("hex")}`;
+}
+
+async function checkPassword(password: string, stored: string) {
+  const parts = stored.split("$");
+  if (parts.length === 6 && parts[0] === "s2") {
+    const [, n, r, p, salt, hex] = parts;
+    const expected = Buffer.from(hex, "hex");
+    if (expected.length !== SCRYPT_V2.keylen) return { ok: false, legacy: false };
+    const params: ScryptParams = {
+      ...SCRYPT_V2,
+      N: Number(n),
+      r: Number(r),
+      p: Number(p),
+      keylen: expected.length,
+    };
+    if (
+      !Number.isInteger(params.N) ||
+      !Number.isInteger(params.r) ||
+      !Number.isInteger(params.p) ||
+      params.N < 16384 ||
+      params.N > 131072 ||
+      params.r < 8 ||
+      params.r > 16 ||
+      params.p < 1 ||
+      params.p > 4
+    ) {
+      return { ok: false, legacy: false };
+    }
+    const actual = await derivePassword(password, salt, params);
+    return { ok: timingSafeEqual(actual, expected), legacy: false };
+  }
+  const [salt, hex] = stored.split(".");
+  if (!salt || !hex) return { ok: false, legacy: false };
+  const expected = Buffer.from(hex, "hex");
+  if (expected.length !== SCRYPT_LEGACY.keylen) {
+    return { ok: false, legacy: false };
+  }
+  const actual = await derivePassword(password, salt, SCRYPT_LEGACY);
+  return { ok: timingSafeEqual(actual, expected), legacy: true };
+}
 
 export async function authenticate(
   signup: boolean,
-  email: string,
+  input: {
+    identifier?: string;
+    email?: string | null;
+    username?: string | null;
+  },
   password: string,
 ) {
   const token = randomBytes(32).toString("hex");
-  const canonical = canonicalizeEmail(email);
+  const email = input.email ? input.email.trim().toLowerCase() : null;
+  const username = input.username ? input.username.trim().toLowerCase() : null;
+  const identifier = (input.identifier ?? "").trim().toLowerCase();
+  const canonical = email ? canonicalizeEmail(email) : null;
+
   const result = await transaction(null, async (c) => {
     if (Math.random() < 0.05) {
       await c.query("delete from auth.sessions where expires_at <= now()");
     }
-    const found = await c.query<{
-      id: string;
-      password_hash: string;
-      email_verified_at: Date | null;
-    }>(
-      "select id,password_hash,email_verified_at from auth.users where email=$1",
-      [email],
-    );
-    const existing = found.rows[0];
-    const salt =
-      existing?.password_hash.split(".")[0] ?? randomBytes(16).toString("hex");
-    const hash = (await derive(password, salt, 64)) as Buffer;
-    let id = existing?.id;
-    let emailVerified = Boolean(existing?.email_verified_at);
+
+    let id: string | undefined;
+    let emailVerified = false;
+
     if (signup) {
-      if (existing) return null;
+      if (!username) return null;
+      const conflict = await c.query(
+        "select 1 from auth.users where email=$1 or username=$2 limit 1",
+        [email, username],
+      );
+      if (conflict.rowCount) return null;
+      const hashed = await hashPassword(password);
+      // Sem e-mail ou sem serviço de envio: a conta já nasce confirmada.
+      const verified = !email || !canSendVerification();
       id = (
         await c.query<{ id: string }>(
-          "insert into auth.users(email,email_canonical,password_hash,email_verified_at) values($1,$2,$3,null) returning id",
-          [email, canonical, salt + "." + hash.toString("hex")],
+          "insert into auth.users(username,email,email_canonical,password_hash,email_verified_at) values($1,$2,$3,$4,case when $5 then now() else null end) returning id",
+          [username, email, canonical, hashed, verified],
         )
       ).rows[0].id;
-      emailVerified = false;
-    } else if (
-      !existing ||
-      !timingSafeEqual(
-        hash,
-        Buffer.from(existing.password_hash.split(".")[1], "hex"),
-      )
-    ) {
-      return null;
+      emailVerified = verified;
+    } else {
+      const found = identifier.includes("@")
+        ? await c.query<{
+            id: string;
+            email: string | null;
+            password_hash: string;
+            email_verified_at: Date | null;
+          }>(
+            "select id,email,password_hash,email_verified_at from auth.users where email=$1",
+            [identifier],
+          )
+        : await c.query<{
+            id: string;
+            email: string | null;
+            password_hash: string;
+            email_verified_at: Date | null;
+          }>(
+            "select id,email,password_hash,email_verified_at from auth.users where username=$1",
+            [identifier],
+          );
+      const existing = found.rows[0];
+      if (!existing) return null;
+      const check = await checkPassword(password, existing.password_hash);
+      if (!check.ok) return null;
+      id = existing.id;
+      emailVerified = Boolean(existing.email_verified_at);
+      if (check.legacy) {
+        // Atualiza hashes antigos para o custo forte no primeiro login válido.
+        const upgraded = await hashPassword(password);
+        await c.query(
+          "update auth.users set password_hash=$2, updated_at=now() where id=$1",
+          [id, upgraded],
+        );
+      }
+      if (!emailVerified && (!existing.email || !canSendVerification())) {
+        await c.query(
+          "update auth.users set email_verified_at=now(), updated_at=now() where id=$1 and email_verified_at is null",
+          [id],
+        );
+        emailVerified = true;
+      }
     }
+
     await c.query(
       "insert into auth.sessions(user_id,token_hash,expires_at) values($1,$2,now()+interval '7 days')",
       [id, digest(token)],
     );
-    // Sem serviço de e-mail configurado não há como enviar o link.
-    // Libera a conta para o cadastro/login não travar em mail_offline.
-    if (!emailVerified && !canSendVerification()) {
-      await c.query(
-        "update auth.users set email_verified_at=now(), updated_at=now() where id=$1 and email_verified_at is null",
-        [id],
-      );
-      emailVerified = true;
-    }
     return { id: id!, emailVerified };
   });
 
@@ -92,14 +198,15 @@ export async function markEmailVerified(userId: string) {
 }
 
 /**
- * Sem canal de e-mail configurado, considera o e-mail confirmado para não
- * prender o usuário na tela de verificação.
+ * Sem canal de e-mail configurado (ou sem e-mail), considera o e-mail
+ * confirmado para não prender o usuário na tela de verificação.
  */
 export async function ensureEmailVerified(user: {
   id: string;
+  email?: string | null;
   email_verified_at: Date | null;
 }) {
-  if (user.email_verified_at) return true;
+  if (user.email_verified_at || !user.email) return true;
   if (canSendVerification()) return false;
   await markEmailVerified(user.id);
   return true;
@@ -172,13 +279,14 @@ export const currentUser = cache(async () => {
       (
         await c.query<{
           id: string;
-          email: string;
+          email: string | null;
+          username: string | null;
           email_verified_at: Date | null;
           role: string;
           nome: string;
           nivel: number;
         }>(
-          "select u.id,u.email,u.email_verified_at,p.role,p.nome,p.nivel from auth.sessions s join auth.users u on s.user_id=u.id join profiles p on u.id=p.id where s.token_hash=$1 and s.expires_at>now() and p.deleted_at is null",
+          "select u.id,u.email,u.username,u.email_verified_at,p.role,p.nome,p.nivel from auth.sessions s join auth.users u on s.user_id=u.id join profiles p on u.id=p.id where s.token_hash=$1 and s.expires_at>now() and p.deleted_at is null",
           [digest(token)],
         )
       ).rows[0],

@@ -16,6 +16,7 @@ for (const file of [
   "migrations/0005_rate_limit",
   "migrations/0006_audit_log",
   "migrations/0007_email_verification_and_captcha",
+  "migrations/0008_username_and_scrypt",
 ])
   await db.exec(readFileSync("database/" + file + ".sql", "utf8"));
 async function count(table, n) {

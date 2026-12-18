@@ -10,7 +10,8 @@ import {
 
 type Member = {
   id: string;
-  email: string;
+  email: string | null;
+  username: string | null;
   nome: string | null;
   role: string;
   nivel: number;
@@ -28,7 +29,7 @@ export default async function Members({
   const { members, plans } = await adminRead(async (c) => ({
     members: (
       await c.query(
-        `select u.email,p.id,p.nome,p.role,p.nivel,a.expira_em,a.revogado,pl.nome as plano
+        `select u.email,u.username,p.id,p.nome,p.role,p.nivel,a.expira_em,a.revogado,pl.nome as plano
          from profiles p join auth.users u on u.id=p.id
          left join access a on a.user_id=p.id
          left join plans pl on pl.id=a.plan_id
@@ -61,7 +62,7 @@ export default async function Members({
               return (
                 <tr key={m.id}>
                   <td>
-                    <strong>{m.email}</strong>
+                    <strong>{m.email ?? m.username ?? "—"}</strong>
                     <br />
                     <span className="admin-note">{m.nome}</span>
                   </td>

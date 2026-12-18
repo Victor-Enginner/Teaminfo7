@@ -39,22 +39,41 @@ export function Form({
     "use server";
     const parsed = z
       .object({
-        email: z.string().trim().max(254).email(),
+        email: z
+          .string()
+          .trim()
+          .max(254)
+          .email()
+          .or(z.literal(""))
+          .optional(),
+        username: z
+          .string()
+          .trim()
+          .regex(/^[a-zA-Z0-9_.-]{3,32}$/)
+          .or(z.literal(""))
+          .optional(),
+        identifier: z.string().trim().max(254).optional(),
         password: z.string().min(8).max(256),
       })
       .safeParse({
-        email: form.get("email"),
+        email: form.get("email") ?? "",
+        username: form.get("username") ?? "",
+        identifier: form.get("identifier") ?? "",
         password: form.get("password"),
       });
     if (!parsed.success) redirect(path + "status=error");
 
     const hdrs = await headers();
     const ip = clientIp(hdrs);
-    const email = parsed.data.email.toLowerCase();
+    const email = (parsed.data.email ?? "").toLowerCase();
+    const username = (parsed.data.username ?? "").toLowerCase();
+    const identifier = (parsed.data.identifier ?? "").toLowerCase();
+    if (signup ? !username : !identifier) redirect(path + "status=error");
+    const subject = signup ? username : identifier;
 
     if (
       (await limited("auth:ip:" + ip, 30, 600_000)) ||
-      (await limited("auth:email:" + email, 10, 600_000)) ||
+      (await limited("auth:email:" + subject, 10, 600_000)) ||
       (signup && (await limited("signup:ip:" + ip, 5, 3_600_000)))
     ) {
       redirect(path + "status=limit");
@@ -72,20 +91,24 @@ export function Form({
       }).catch(() => false);
       if (!captchaOk) redirect(path + "status=captcha");
 
-      const policy = await validateEmailPolicy(email, { checkMx: true });
-      if (!policy.ok) redirect(path + "status=email_blocked");
+      if (email) {
+        const policy = await validateEmailPolicy(email, { checkMx: true });
+        if (!policy.ok) redirect(path + "status=email_blocked");
+      }
     }
 
     const authResult = await authenticate(
       signup,
-      email,
+      signup
+        ? { username, email: email || null }
+        : { identifier },
       parsed.data.password,
     ).catch(() => undefined);
 
     if (authResult === undefined) redirect(path + "status=offline");
     if (!authResult) redirect(path + "status=error");
 
-    if (signup) {
+    if (signup && !authResult.emailVerified && email) {
       if (canSendVerification()) {
         const token = await issueEmailVerification(authResult.id, email);
         const verifyUrl =

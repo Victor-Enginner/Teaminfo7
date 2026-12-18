@@ -31,7 +31,7 @@ export default async function AdminLayout({
         </nav>
         <div className="admin-user">
           <Link href="/app">{admin.access}</Link>
-          <span>{user.email}</span>
+          <span>{user.email ?? user.username}</span>
           <form action={logout}>
             <button>{admin.leave}</button>
           </form>

@@ -2,6 +2,9 @@ export const auth = {
   enter: "Entrar",
   signup: "Criar conta",
   email: "E-mail",
+  emailOptional: "E-mail (opcional)",
+  username: "Usuário (3 a 32 caracteres: letras, números, ponto, hífen ou _)",
+  identifier: "E-mail ou usuário",
   password: "Senha (mínimo de 8 caracteres)",
   back: "Voltar ao início",
   expired: "Seu acesso está inativo. Escolha um plano.",
@@ -15,7 +18,7 @@ export const auth = {
   verifyBack: "Voltar aos planos",
   verifyCheck: "Já confirmei, continuar",
   messages: {
-    error: "Confira seu e-mail e senha e tente novamente.",
+    error: "Confira os dados informados e tente novamente.",
     confirm: "Confira seu e-mail para confirmar o cadastro.",
     offline: "Autenticação indisponível no momento.",
     limit: "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
