@@ -39,19 +39,21 @@ const button: React.CSSProperties = {
 };
 
 function recover(error: Error & { digest?: string }) {
-  // Chunk antigo depois de um deploy: recarrega uma vez para buscar a versão nova.
+  // Build antigo depois de um deploy: recarrega uma vez para buscar a versão nova.
   const stale =
-    /Loading chunk|ChunkLoadError|Failed to fetch dynamically imported module|Importing a module script failed/i.test(
+    /Loading chunk|ChunkLoadError|Failed to fetch dynamically imported module|Importing a module script failed|Failed to find Server Action|An unexpected response was received from the server/i.test(
       error?.message || "",
     );
   if (!stale) return;
   try {
-    if (sessionStorage.getItem("sete-reload") === "1") return;
-    sessionStorage.setItem("sete-reload", "1");
+    const last = Number(sessionStorage.getItem("sete-reload") || 0);
+    // Evita laço: só recarrega de novo depois de 15 segundos.
+    if (Date.now() - last < 15_000) return;
+    sessionStorage.setItem("sete-reload", String(Date.now()));
+    window.location.reload();
   } catch {
-    // Sem storage: evita laço recarregando só quando há sinal claro de chunk.
+    // Sem storage: não recarrega sozinho para não criar laço infinito.
   }
-  window.location.reload();
 }
 
 export default function ErrorPage({
