@@ -6,6 +6,7 @@ import { Gamepad2, ShieldCheck, X, MessageCircle } from "lucide-react";
 import { game as g } from "@/content/game";
 import { offer } from "@/content/offer";
 import { Iphone16Pro } from "@/components/ui/iphone-16-pro";
+import { setSession } from "@/lib/storage";
 export function PhoneGame() {
   const router = useRouter();
   const [round, set] = useState(-1),
@@ -27,7 +28,7 @@ export function PhoneGame() {
   }
   function fall() {
     const dest = round === 0 ? "/clique" : "/video";
-    sessionStorage.setItem("sete-aviso", String(round));
+    setSession("sete-aviso", String(round));
     play(-1);
     router.push(dest);
   }

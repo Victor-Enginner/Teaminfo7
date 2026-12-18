@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { X, ShieldAlert } from "lucide-react";
 import { game as g } from "@/content/game";
+import { getSession, hasSession, removeSession, setSession } from "@/lib/storage";
 export function Signal() {
   const path = usePathname();
   const firstVisit = useRef<boolean | null>(null);
@@ -12,11 +13,11 @@ export function Signal() {
     [alert, warn] = useState(-1);
   useEffect(() => {
     if (firstVisit.current === null) {
-      try {
-        firstVisit.current = !sessionStorage.getItem("sete-abertura");
-        sessionStorage.setItem("sete-abertura", "1");
-      } catch {
+      if (!hasSession()) {
         firstVisit.current = false;
+      } else {
+        firstVisit.current = !getSession("sete-abertura");
+        setSession("sete-abertura", "1");
       }
     }
     if (
@@ -37,10 +38,10 @@ export function Signal() {
   useEffect(() => {
     warn(-1);
     if (path === "/clique" || path === "/video") {
-      const key = sessionStorage.getItem("sete-aviso");
+      const key = getSession("sete-aviso");
       if (key === "0" || key === "2") {
         warn(Number(key));
-        sessionStorage.removeItem("sete-aviso");
+        removeSession("sete-aviso");
       }
     }
   }, [path]);

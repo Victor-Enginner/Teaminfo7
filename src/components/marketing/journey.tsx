@@ -22,6 +22,7 @@ import { ChoreoLine } from "./reveal";
 import { DotNavDock } from "@/components/ui/dot-nav-dock";
 import KeycapOrb, { type Keycap, type KeycapPalette } from "@/components/ui/keycap-orb";
 import { RandomLetterSwap } from "@/components/ui/random-letter-swap";
+import { getSession, setSession } from "@/lib/storage";
 
 // Esfera de teclas do SETE: teclas mais importantes primeiro (centro).
 const ORB_KEYS: Keycap[] = [
@@ -132,12 +133,12 @@ export function Journey({
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    if (sessionStorage.getItem("sete-trilha") === "1") choose(1);
+    if (getSession("sete-trilha") === "1") choose(1);
   }, []);
   function pick(index: number) {
     choose(index);
     show(0);
-    sessionStorage.setItem("sete-trilha", String(index));
+    setSession("sete-trilha", String(index));
     const el = document.getElementById("apresentacao");
     el?.focus({ preventScroll: true });
     el?.scrollIntoView({
@@ -269,7 +270,7 @@ export function Journey({
                     aria-pressed={choice === i}
                     onClick={() => {
                       choose(i);
-                      sessionStorage.setItem("sete-trilha", String(i));
+                      setSession("sete-trilha", String(i));
                     }}
                   >
                     {r.title}

@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { PixelKeycap } from "./pixel-keycap";
 import { offer as o } from "@/content/offer";
+import { getLocal, setLocal } from "@/lib/storage";
 export function ThemeSwitch() {
   const [red, set] = useState(false);
   function apply(next: boolean) {
     document.documentElement.dataset.palette = next ? "red" : "green";
     set(next);
   }
-  useEffect(() => apply(localStorage.getItem("sete-cor") === "red"), []);
+  useEffect(() => apply(getLocal("sete-cor") === "red"), []);
   return (
     <div className="theme-key">
       <PixelKeycap
@@ -25,7 +26,7 @@ export function ThemeSwitch() {
         background="transparent"
         onActivate={() => {
           apply(!red);
-          localStorage.setItem("sete-cor", red ? "green" : "red");
+          setLocal("sete-cor", red ? "green" : "red");
         }}
       />
     </div>
