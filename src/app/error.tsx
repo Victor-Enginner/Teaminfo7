@@ -65,8 +65,25 @@ export default function ErrorPage({
 }) {
   useEffect(() => {
     console.error("[SETE] erro no cliente:", error?.message || error);
+    try {
+      void fetch("/api/client-error", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: String(error?.message || error || "").slice(0, 500),
+          digest: String(error?.digest || "").slice(0, 100),
+          path: window.location.pathname + window.location.search,
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // Sem rede: segue para a recuperação local.
+    }
     recover(error);
   }, [error]);
+
+  const detail = String(error?.message || error || "").replace(/\s+/g, " ").slice(0, 160);
+  const code = error?.digest ? ` · ${error.digest}` : "";
 
   return (
     <main style={box} role="alert">
@@ -76,6 +93,22 @@ export default function ErrorPage({
           Não foi possível mostrar esta página. Recarregue para continuar. Se o
           erro persistir, ative cookies e dados do site no navegador.
         </p>
+        {(detail || code) && (
+          <p
+            style={{
+              margin: "0 auto 16px",
+              maxWidth: "62ch",
+              color: "#7A7A85",
+              fontFamily: "ui-monospace, monospace",
+              fontSize: 11,
+              wordBreak: "break-word",
+            }}
+          >
+            {detail}
+            {code}
+          </p>
+        )}
+
         <button
           type="button"
           style={button}
