@@ -1,5 +1,5 @@
 import { GlassLens } from "@/components/ui/liquid-glass-button";
-import { session, getAccess } from "@/lib/access";
+import { session, getAccess, ensureEmailVerified } from "@/lib/access";
 import { clientIp, limited } from "@/lib/rate-limit";
 import { extractDomain, isDisallowedEmailDomain } from "@/lib/security/email-policy";
 import { getTrial, startTrial } from "@/lib/trial";
@@ -14,7 +14,7 @@ async function activate() {
   "use server";
   const user = await session("teste");
   if (await getAccess()) redirect("/app");
-  if (!user.email_verified_at) {
+  if (!(await ensureEmailVerified(user))) {
     redirect("/verificar-email?plano=teste&status=verify_needed");
   }
   if (isDisallowedEmailDomain(extractDomain(user.email))) {
@@ -32,7 +32,7 @@ async function activate() {
 export default async function Trial() {
   const user = await session("teste");
   if (await getAccess()) redirect("/app");
-  if (!user.email_verified_at) {
+  if (!(await ensureEmailVerified(user))) {
     redirect("/verificar-email?plano=teste&status=verify_needed");
   }
   if (isDisallowedEmailDomain(extractDomain(user.email))) {

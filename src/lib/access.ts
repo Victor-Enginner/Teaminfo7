@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { transaction } from "./db";
 import { canonicalizeEmail } from "./security/email-policy";
+import { canSendVerification } from "./security/mailer";
 
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
@@ -57,6 +58,15 @@ export async function authenticate(
       "insert into auth.sessions(user_id,token_hash,expires_at) values($1,$2,now()+interval '7 days')",
       [id, digest(token)],
     );
+    // Sem serviço de e-mail configurado não há como enviar o link.
+    // Libera a conta para o cadastro/login não travar em mail_offline.
+    if (!emailVerified && !canSendVerification()) {
+      await c.query(
+        "update auth.users set email_verified_at=now(), updated_at=now() where id=$1 and email_verified_at is null",
+        [id],
+      );
+      emailVerified = true;
+    }
     return { id: id!, emailVerified };
   });
 
@@ -70,6 +80,29 @@ export async function authenticate(
     });
   }
   return result;
+}
+
+export async function markEmailVerified(userId: string) {
+  await transaction(null, (c) =>
+    c.query(
+      "update auth.users set email_verified_at=coalesce(email_verified_at,now()), updated_at=now() where id=$1",
+      [userId],
+    ),
+  );
+}
+
+/**
+ * Sem canal de e-mail configurado, considera o e-mail confirmado para não
+ * prender o usuário na tela de verificação.
+ */
+export async function ensureEmailVerified(user: {
+  id: string;
+  email_verified_at: Date | null;
+}) {
+  if (user.email_verified_at) return true;
+  if (canSendVerification()) return false;
+  await markEmailVerified(user.id);
+  return true;
 }
 
 export async function issueEmailVerification(userId: string, email: string) {

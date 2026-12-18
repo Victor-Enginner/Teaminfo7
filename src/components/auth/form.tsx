@@ -8,7 +8,7 @@ import {
 import { clientIp, limited } from "@/lib/rate-limit";
 import { verifyChallengeInput } from "@/lib/security/captcha";
 import { validateEmailPolicy } from "@/lib/security/email-policy";
-import { sendVerificationEmail } from "@/lib/security/mailer";
+import { sendVerificationEmail, canSendVerification } from "@/lib/security/mailer";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -86,16 +86,19 @@ export function Form({
     if (!authResult) redirect(path + "status=error");
 
     if (signup) {
-      const token = await issueEmailVerification(authResult.id, email);
-      const verifyUrl =
-        resolveOrigin(hdrs) +
-        "/verificar-email/confirmar?token=" +
-        token +
-        (slug ? "&plano=" + encodeURIComponent(slug) : "");
-      const sent = await sendVerificationEmail(email, verifyUrl);
-      const verifyBase = "/verificar-email" + (slug ? "?plano=" + slug + "&" : "?");
-      if (!sent.ok) redirect(verifyBase + "erro=mail_offline");
-      redirect(verifyBase + "status=confirm");
+      if (canSendVerification()) {
+        const token = await issueEmailVerification(authResult.id, email);
+        const verifyUrl =
+          resolveOrigin(hdrs) +
+          "/verificar-email/confirmar?token=" +
+          token +
+          (slug ? "&plano=" + encodeURIComponent(slug) : "");
+        const sent = await sendVerificationEmail(email, verifyUrl);
+        const verifyBase =
+          "/verificar-email" + (slug ? "?plano=" + slug + "&" : "?");
+        if (!sent.ok) redirect(verifyBase + "erro=mail_offline");
+        redirect(verifyBase + "status=confirm");
+      }
     }
 
     if (slug === "teste") {
@@ -105,7 +108,9 @@ export function Form({
       redirect("/experimentar");
     }
     if (slug) redirect("/checkout/" + slug);
-    redirect((await getAccess()) ? "/app" : "/planos?expirado=1");
+    redirect(
+      (await getAccess()) ? "/app" : signup ? "/planos" : "/planos?expirado=1",
+    );
   }
 
   return (

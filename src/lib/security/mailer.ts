@@ -7,6 +7,20 @@ export function isMailerConfigured() {
   return Boolean(process.env.RESEND_API_KEY);
 }
 
+function testOutboxEnabled() {
+  return Boolean(
+    process.env.SETE_TEST_SECRET &&
+      process.env.NETLIFY !== "true" &&
+      process.env.CONTEXT !== "production" &&
+      !process.env.RESEND_API_KEY,
+  );
+}
+
+/** Há como entregar o link de confirmação (Resend ou caixa de teste E2E). */
+export function canSendVerification() {
+  return isMailerConfigured() || testOutboxEnabled();
+}
+
 export function popTestVerificationUrl(
   email: string,
   testSecretHeader: string | null,
@@ -23,12 +37,7 @@ export async function sendVerificationEmail(
   verifyUrl: string,
 ): Promise<{ ok: boolean; reason?: "unconfigured" | "provider" }> {
   // Em testes E2E locais com segredo efêmero de teste, registra na caixa de saída de teste.
-  if (
-    process.env.SETE_TEST_SECRET &&
-    process.env.NETLIFY !== "true" &&
-    process.env.CONTEXT !== "production" &&
-    !process.env.RESEND_API_KEY
-  ) {
+  if (testOutboxEnabled()) {
     testOutbox.set(toEmail.trim().toLowerCase(), {
       url: verifyUrl,
       createdAt: Date.now(),

@@ -6,7 +6,7 @@ import { GlassLens } from "@/components/ui/liquid-glass-button";
 import { Ripple } from "@/components/ui/material-design-3-ripple";
 import { CaptchaField } from "@/components/auth/captcha";
 import { auth } from "@/content/auth";
-import { issueEmailVerification, session } from "@/lib/access";
+import { issueEmailVerification, session, ensureEmailVerified } from "@/lib/access";
 import { clientIp, limited } from "@/lib/rate-limit";
 import { verifyChallengeInput } from "@/lib/security/captcha";
 import { extractDomain, isDisallowedEmailDomain } from "@/lib/security/email-policy";
@@ -31,7 +31,7 @@ export default async function VerifyEmailPage({
     typeof plano === "string" && /^[a-z0-9-]{1,50}$/.test(plano) ? plano : "";
   const suffix = slug ? "?plano=" + slug : "";
 
-  if (user.email_verified_at) {
+  if (await ensureEmailVerified(user)) {
     if (slug === "teste") redirect("/experimentar");
     if (slug) redirect("/checkout/" + slug);
     redirect("/planos");
