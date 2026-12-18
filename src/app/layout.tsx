@@ -48,3 +48,4 @@ import "./ambient.css";
 import "@/components/ui/vitra.css";
 import "@/components/ui/water.css";
 import "./assets.css";
+import "./legal.css";
