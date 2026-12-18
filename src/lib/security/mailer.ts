@@ -2,6 +2,7 @@ import "server-only";
 import { canExposeTestCode } from "./captcha";
 
 const testOutbox = new Map<string, { url: string; createdAt: number }>();
+const testResetOutbox = new Map<string, { url: string; createdAt: number }>();
 
 export function isMailerConfigured() {
   return Boolean(process.env.RESEND_API_KEY);
@@ -89,6 +90,79 @@ export function popTestVerificationUrl(
   if (!entry) return null;
   testOutbox.delete(email.trim().toLowerCase());
   return entry.url;
+}
+
+export function popTestResetUrl(
+  email: string,
+  testSecretHeader: string | null,
+) {
+  if (!canExposeTestCode(testSecretHeader)) return null;
+  const entry = testResetOutbox.get(email.trim().toLowerCase());
+  if (!entry) return null;
+  testResetOutbox.delete(email.trim().toLowerCase());
+  return entry.url;
+}
+
+/** Envia o link de redefinição. Sem domínio verificado, entrega só na caixa do dono. */
+export async function sendPasswordResetEmail(
+  accountEmail: string,
+  resetUrl: string,
+): Promise<{ ok: boolean; reason?: "unconfigured" | "provider" }> {
+  const account = accountEmail.trim().toLowerCase();
+  if (testOutboxEnabled()) {
+    testResetOutbox.set(account, { url: resetUrl, createdAt: Date.now() });
+    return { ok: true };
+  }
+
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return { ok: false, reason: "unconfigured" };
+
+  const from = process.env.EMAIL_FROM?.trim() || "SETE <onboarding@resend.dev>";
+  const owner = process.env.OWNER_NOTIFY_EMAIL?.trim() || "vassoraerodo1@gmail.com";
+  const redirected = !hasVerifiedSender();
+  const to = redirected ? owner : account;
+  const note = redirected
+    ? `Aviso: o domínio de envio ainda não foi verificado, então o link chegou nesta caixa (${owner}). Pedido para a conta: ${account}.`
+    : "";
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        subject: `SETE · Redefinir senha (${account})`,
+        text: [
+          `Recebemos um pedido para redefinir a senha da conta ${account} no SETE.`,
+          note,
+          "",
+          "Acesse o link abaixo (válido por 30 minutos e de uso único):",
+          resetUrl,
+          "",
+          "Se não foi você, ignore esta mensagem. Sua senha continua a mesma.",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        html: `<div style="font-family:Arial,sans-serif;background:#0a0a0c;color:#ededed;padding:24px;border:1px solid #1f1f26;max-width:520px">
+          <h2 style="margin:0 0 12px;color:#45ff9c">SETE · Redefinir senha</h2>
+          <p style="line-height:1.5;color:#d0d0d6">Recebemos um pedido para redefinir a senha da conta <strong>${escapeHtml(account)}</strong>. O link vale por 30 minutos e só pode ser usado uma vez.</p>
+          ${redirected ? `<p style="line-height:1.5;color:#ffb86b;font-size:13px">${escapeHtml(note)}</p>` : ""}
+          <p style="margin:24px 0"><a href="${resetUrl}" style="display:inline-block;background:#45ff9c;color:#080909;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px">Criar nova senha</a></p>
+          <p style="font-size:12px;color:#7a7a85">Se não foi você, ignore este e-mail. Sua senha continua a mesma.</p>
+        </div>`,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return { ok: false, reason: "provider" };
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: "provider" };
+  }
 }
 
 export async function sendVerificationEmail(

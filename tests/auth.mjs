@@ -28,6 +28,7 @@ for (const file of [
   "migrations/0006_audit_log",
   "migrations/0007_email_verification_and_captcha",
   "migrations/0008_username_and_scrypt",
+  "migrations/0009_password_reset",
 ]) {
   await db.exec(readFileSync("database/" + file + ".sql", "utf8"));
 }
@@ -207,7 +208,7 @@ try {
 
   await p.context().clearCookies();
   await p.goto("/checkout/basico");
-  await p.fill("input[name=identifier]", "aluno@sete-local.com.br");
+  await p.fill("input[name=email]", "aluno@sete-local.com.br");
   await p.fill("input[type=password]", "exemplo-teste-01");
   await p.click("form button:not([type=button])");
   await p.waitForURL("**/checkout/basico");
@@ -219,31 +220,61 @@ try {
   await check("/admin/membros", "/admin/membros");
   await check("/app", "/app");
 
-  // Login por usuário (sem digitar o e-mail).
+  // Login só por e-mail; usuário não entra mais.
   await p.context().clearCookies();
   await p.goto("/entrar");
-  await p.fill("input[name=identifier]", "aluno.teste");
-  await p.fill("input[type=password]", "exemplo-teste-01");
+  assert.equal(await p.locator('input[name="identifier"]').count(), 0);
+  assert.equal(await p.locator('input[name="email"]').getAttribute("type"), "email");
+  await p.fill('input[name="email"]', "aluno.teste");
+  await p.fill('input[type="password"]', "exemplo-teste-01");
   await p.click("form button:not([type=button])");
-  await p.waitForURL("**/app");
-  console.log("Login por usuário OK");
+  await p.waitForTimeout(600);
+  assert.ok(p.url().endsWith("/entrar"), "Usuário não deve entrar sem e-mail");
+  assert.equal(await p.locator("form p a[href*=\"/recuperar-senha\"]").count(), 1);
+  console.log("Login só por e-mail OK");
 
-  // Cadastro só com usuário, sem e-mail.
-  await p.context().clearCookies();
+  // Recuperar senha: link por e-mail, token de uso único e sessões invalidadas.
   challengeCode = "";
-  await p.goto("/cadastro");
+  await p.goto("/recuperar-senha");
   await p.waitForFunction(() => Boolean(document.querySelector('input[name="pow_nonce"]')?.value));
-  await p.fill("input[name=username]", "sem.email");
-  await p.fill("input[type=password]", "exemplo-teste-02");
+  assert.equal(challengeCode.length, 5);
+  await p.fill('input[name="email"]', "aluno@sete-local.com.br");
   await p.fill("#captcha-answer", challengeCode);
   await p.click("form button[type=submit]");
-  await p.waitForURL((u) => u.pathname === "/planos", { timeout: 12000 });
-  const onlyUser = await admin.query(
-    "select email,email_verified_at from auth.users where username='sem.email'",
+  await p.waitForURL((u) => u.pathname === "/recuperar-senha" && u.searchParams.get("status") === "reset_sent", { timeout: 12000 });
+  const resetRes = await fetch(
+    `http://127.0.0.1:${webPort}/api/auth/challenge?test_reset_email=aluno@sete-local.com.br`,
+    { headers: { "x-sete-test-secret": TEST_SECRET } },
   );
-  assert.equal(onlyUser.rows[0].email, null);
-  assert.ok(onlyUser.rows[0].email_verified_at);
-  console.log("Cadastro só com usuário OK");
+  assert.equal(resetRes.status, 200);
+  const { url: resetUrl } = await resetRes.json();
+  await p.goto(resetUrl);
+  await p.fill("#new-pass", "exemplo-teste-02");
+  await p.fill("#confirm-pass", "exemplo-teste-02");
+  await p.click("form button[type=submit]");
+  await p.waitForURL((u) => u.pathname === "/entrar" && u.searchParams.get("status") === "reset_done", { timeout: 12000 });
+  // Link é de uso único.
+  await p.goto(resetUrl);
+  await p.fill("#new-pass", "exemplo-teste-03");
+  await p.fill("#confirm-pass", "exemplo-teste-03");
+  await p.click("form button[type=submit]");
+  await p.waitForURL((u) => u.pathname === "/redefinir-senha" && u.searchParams.get("status") === "reset_invalid", { timeout: 12000 });
+  await p.goto("/entrar");
+  await p.fill('input[name="email"]', "aluno@sete-local.com.br");
+  await p.fill('input[type="password"]', "exemplo-teste-01");
+  await p.click("form button:not([type=button])");
+  await p.waitForURL((u) => u.searchParams.get("status") === "error", { timeout: 12000 });
+  await p.fill('input[name="email"]', "aluno@sete-local.com.br");
+  await p.fill('input[type="password"]', "exemplo-teste-02");
+  await p.click("form button:not([type=button])");
+  await p.waitForURL("**/app", { timeout: 12000 });
+  console.log("Recuperação de senha OK");
+
+  // Cadastro exige e-mail.
+  await p.context().clearCookies();
+  await p.goto("/cadastro");
+  assert.equal(await p.locator('input[name="email"]').getAttribute("required"), "");
+  console.log("Cadastro exige e-mail OK");
 } finally {
   await admin.end();
   await browser?.close();

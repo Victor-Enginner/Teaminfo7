@@ -89,7 +89,6 @@ async function checkPassword(password: string, stored: string) {
 export async function authenticate(
   signup: boolean,
   input: {
-    identifier?: string;
     email?: string | null;
     username?: string | null;
   },
@@ -98,7 +97,6 @@ export async function authenticate(
   const token = randomBytes(32).toString("hex");
   const email = input.email ? input.email.trim().toLowerCase() : null;
   const username = input.username ? input.username.trim().toLowerCase() : null;
-  const identifier = (input.identifier ?? "").trim().toLowerCase();
   const canonical = email ? canonicalizeEmail(email) : null;
 
   const result = await transaction(null, async (c) => {
@@ -127,25 +125,17 @@ export async function authenticate(
       ).rows[0].id;
       emailVerified = verified;
     } else {
-      const found = identifier.includes("@")
-        ? await c.query<{
-            id: string;
-            email: string | null;
-            password_hash: string;
-            email_verified_at: Date | null;
-          }>(
-            "select id,email,password_hash,email_verified_at from auth.users where email=$1",
-            [identifier],
-          )
-        : await c.query<{
-            id: string;
-            email: string | null;
-            password_hash: string;
-            email_verified_at: Date | null;
-          }>(
-            "select id,email,password_hash,email_verified_at from auth.users where username=$1",
-            [identifier],
-          );
+      // Login só por e-mail. Nome de usuário não entra mais.
+      if (!email) return null;
+      const found = await c.query<{
+        id: string;
+        email: string | null;
+        password_hash: string;
+        email_verified_at: Date | null;
+      }>(
+        "select id,email,password_hash,email_verified_at from auth.users where lower(email)=$1",
+        [email],
+      );
       const existing = found.rows[0];
       if (!existing) return null;
       const check = await checkPassword(password, existing.password_hash);
@@ -186,6 +176,61 @@ export async function authenticate(
     });
   }
   return result;
+}
+
+/** Cria token de redefinição para o e-mail informado. Retorna null se não existir. */
+export async function issuePasswordReset(email: string) {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return null;
+  const token = randomBytes(32).toString("hex");
+  return transaction(null, async (c) => {
+    const found = await c.query<{ id: string; email: string | null }>(
+      "select id,email from auth.users where lower(email)=$1 limit 1",
+      [normalized],
+    );
+    const user = found.rows[0];
+    if (!user || !user.email) return null;
+    if (Math.random() < 0.1) {
+      await c.query(
+        "delete from auth.password_resets where expires_at < now() - interval '1 day'",
+      );
+    }
+    await c.query(
+      "update auth.password_resets set used_at=now() where user_id=$1 and used_at is null",
+      [user.id],
+    );
+    await c.query(
+      "insert into auth.password_resets(user_id,token_hash,expires_at) values($1,$2,now()+interval '30 minutes')",
+      [user.id, digest(token)],
+    );
+    return { token, email: user.email };
+  });
+}
+
+/** Troca a senha usando o token do link. Invalida o token e todas as sessões. */
+export async function resetPasswordWithToken(rawToken: string, password: string) {
+  if (!/^[a-f0-9]{64}$/.test(rawToken)) return false;
+  const hashed = await hashPassword(password);
+  return transaction(null, async (c) => {
+    const updated = await c.query<{ user_id: string }>(
+      `update auth.password_resets
+       set used_at = now()
+       where token_hash = $1 and used_at is null and expires_at > now()
+       returning user_id`,
+      [digest(rawToken)],
+    );
+    const row = updated.rows[0];
+    if (!row) return false;
+    await c.query(
+      "update auth.users set password_hash=$2, email_verified_at=coalesce(email_verified_at,now()), updated_at=now() where id=$1",
+      [row.user_id, hashed],
+    );
+    await c.query("update auth.password_resets set used_at=now() where user_id=$1 and used_at is null", [
+      row.user_id,
+    ]);
+    await c.query("delete from auth.sessions where user_id=$1", [row.user_id]);
+    return true;
+  });
 }
 
 export async function markEmailVerified(userId: string) {

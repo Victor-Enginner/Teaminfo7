@@ -77,16 +77,16 @@ export function SmokeLogin({
             </label>
             <label>
               {auth.emailOptional}
-              <input name="email" autoComplete="email" type="email" />
+              <input name="email" autoComplete="email" type="email" required />
             </label>
           </>
         ) : (
           <label>
             {auth.identifier}
             <input
-              name="identifier"
-              autoComplete="username"
-              type="text"
+              name="email"
+              autoComplete="email"
+              type="email"
               maxLength={254}
               required
             />
@@ -111,6 +111,11 @@ export function SmokeLogin({
             {visible ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
+        {!signup && (
+          <p>
+            <Link href={"/recuperar-senha" + suffix}>{auth.forgot}</Link>
+          </p>
+        )}
         {signup && <CaptchaField kind="signup" />}
         <Submit title={signup ? auth.signup : auth.enter} />
         <p>

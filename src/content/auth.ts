@@ -2,10 +2,20 @@ export const auth = {
   enter: "Entrar",
   signup: "Criar conta",
   email: "E-mail",
-  emailOptional: "E-mail (opcional)",
+  emailOptional: "E-mail",
   username: "Usuário (3 a 32 caracteres: letras, números, ponto, hífen ou _)",
-  identifier: "E-mail ou usuário",
+  identifier: "E-mail",
+  forgot: "Esqueci minha senha",
   password: "Senha (mínimo de 8 caracteres)",
+  newPassword: "Nova senha (mínimo de 8 caracteres)",
+  confirmPassword: "Repita a nova senha",
+  resetTitle: "Redefina sua senha.",
+  resetLead:
+    "Informe o e-mail da sua conta. Se ela existir, enviaremos um link para criar uma nova senha.",
+  resetFormLead: "Escolha uma nova senha para sua conta.",
+  resetRequest: "Enviar link de redefinição",
+  resetSubmit: "Salvar nova senha",
+  resetBack: "Voltar para entrar",
   back: "Voltar ao início",
   expired: "Seu acesso está inativo. Escolha um plano.",
   plans: "Planos",
@@ -29,6 +39,13 @@ export const auth = {
       "Confirme seu e-mail antes de ativar o passe gratuito.",
     verify_sent: "Novo link enviado para o seu e-mail.",
     verify_invalid: "Link de confirmação inválido ou expirado. Solicite um novo.",
+    reset_sent:
+      "Se este e-mail estiver cadastrado, enviaremos um link para criar uma nova senha. Confira a caixa de entrada e o spam.",
+    reset_invalid: "Link de redefinição inválido ou expirado. Peça um novo link.",
+    reset_mismatch: "As duas senhas não são iguais.",
+    reset_done: "Senha alterada. Entre com a nova senha.",
+    reset_send_failed:
+      "Não foi possível enviar o e-mail agora. Tente novamente em alguns minutos.",
     mail_offline:
       "O envio de e-mail de confirmação está indisponível no momento.",
     trial_limit:

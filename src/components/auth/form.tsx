@@ -56,13 +56,11 @@ export function Form({
           .regex(/^[a-zA-Z0-9_.-]{3,32}$/)
           .or(z.literal(""))
           .optional(),
-        identifier: z.string().trim().max(254).optional(),
         password: z.string().min(8).max(256),
       })
       .safeParse({
         email: form.get("email") ?? "",
         username: form.get("username") ?? "",
-        identifier: form.get("identifier") ?? "",
         password: form.get("password"),
       });
     if (!parsed.success) redirect(path + "status=error");
@@ -71,9 +69,9 @@ export function Form({
     const ip = clientIp(hdrs);
     const email = (parsed.data.email ?? "").toLowerCase();
     const username = (parsed.data.username ?? "").toLowerCase();
-    const identifier = (parsed.data.identifier ?? "").toLowerCase();
-    if (signup ? !username : !identifier) redirect(path + "status=error");
-    const subject = signup ? username : identifier;
+    // Cadastro exige usuário e e-mail; login exige e-mail.
+    if (signup ? !username || !email : !email) redirect(path + "status=error");
+    const subject = signup ? username : email;
 
     if (
       (await limited("auth:ip:" + ip, 30, 600_000)) ||
@@ -103,9 +101,7 @@ export function Form({
 
     const authResult = await authenticate(
       signup,
-      signup
-        ? { username, email: email || null }
-        : { identifier },
+      signup ? { username, email } : { email },
       parsed.data.password,
     ).catch(() => undefined);
 

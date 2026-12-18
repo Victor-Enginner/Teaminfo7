@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp, limited } from "@/lib/rate-limit";
 import { createChallenge } from "@/lib/security/captcha";
-import { popTestVerificationUrl } from "@/lib/security/mailer";
+import { popTestResetUrl, popTestVerificationUrl } from "@/lib/security/mailer";
 
 const HEADERS = {
   "Cache-Control": "no-store",
@@ -21,6 +21,15 @@ export async function GET(req: NextRequest) {
   const testEmail = req.nextUrl.searchParams.get("test_verify_email");
   if (testEmail) {
     const url = popTestVerificationUrl(testEmail, testSecret);
+    if (!url) {
+      return NextResponse.json({ error: "Não encontrado." }, { status: 404, headers: HEADERS });
+    }
+    return NextResponse.json({ url }, { headers: HEADERS });
+  }
+
+  const testResetEmail = req.nextUrl.searchParams.get("test_reset_email");
+  if (testResetEmail) {
+    const url = popTestResetUrl(testResetEmail, testSecret);
     if (!url) {
       return NextResponse.json({ error: "Não encontrado." }, { status: 404, headers: HEADERS });
     }

@@ -33,6 +33,7 @@ try {
     "database/migrations/0006_audit_log.sql",
     "database/migrations/0007_email_verification_and_captcha.sql",
     "database/migrations/0008_username_and_scrypt.sql",
+    "database/migrations/0009_password_reset.sql",
   ]) {
     await client.query(readFileSync(file, "utf8"));
   }
@@ -42,6 +43,7 @@ try {
       to_regclass('public.rate_limits') as rate_limits,
       to_regclass('public.auth_challenges') as auth_challenges,
       to_regclass('auth.email_verifications') as email_verifications,
+      to_regclass('auth.password_resets') as password_resets,
       to_regprocedure('public.rate_limit_hit(text,integer,integer)') as function`,
   );
   const row = result.rows[0];
@@ -49,12 +51,13 @@ try {
     !row.rate_limits ||
     !row.auth_challenges ||
     !row.email_verifications ||
+    !row.password_resets ||
     !row.function
   ) {
     throw Error("Migrations aplicadas, mas objetos esperados não existem.");
   }
   console.log(
-    "Migrations de segurança aplicadas: rate_limits, rate_limit_hit, audit_log append-only, email_verifications e auth_challenges.",
+    "Migrations de segurança aplicadas: rate_limits, rate_limit_hit, audit_log append-only, email_verifications, password_resets e auth_challenges.",
   );
 } finally {
   await client.end();
