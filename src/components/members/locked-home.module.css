@@ -1,0 +1,124 @@
+.home {
+  --mint: var(--tone, #45ff9c);
+  min-height: 100svh;
+  background:
+    radial-gradient(
+      ellipse at 20% 45%,
+      color-mix(in srgb, var(--mint) 10%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(#ffffff0b 1px, transparent 1px) 0 0/26px 26px,
+    #050706;
+  color: #f4f8f6;
+  font:
+    16px/1.55 Arial,
+    sans-serif;
+  padding: 0 6vw 60px;
+}
+.home header,
+.body {
+  max-width: 1000px;
+  margin: auto;
+}
+.home header,
+.home li,
+.home a,
+.home button,
+.body small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.home header,
+.home li {
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff21;
+  padding: 16px 0;
+}
+.home header a {
+  font: italic 800 28px var(--display, Arial);
+  color: white;
+}
+.home button {
+  background: transparent;
+  color: white;
+  border: 1px solid #ffffff38;
+  border-radius: 40px;
+  padding: 9px 18px;
+}
+.body {
+  padding-top: clamp(48px, 12vh, 135px);
+}
+.body small {
+  color: var(--mint);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font: 600 13px monospace;
+}
+.body h1 {
+  font:
+    700 clamp(32px, 5vw, 64px)/1.08 Arial,
+    sans-serif;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+  margin: 14px 0 36px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.grid section {
+  padding: clamp(22px, 3vw, 40px);
+  border: 1px solid #ffffff24;
+  border-radius: 22px;
+  background: #0c100fee;
+}
+.grid section:first-child {
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--mint) 11%, #080b09),
+    #080b09
+  );
+  border-color: color-mix(in srgb, var(--mint) 36%, transparent);
+}
+.grid h2 {
+  font:
+    700 25px/1.25 Arial,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.grid p,
+.grid li {
+  color: #c2cec8;
+}
+.grid p {
+  margin: 18px 0 32px;
+  max-width: 36ch;
+}
+.grid a {
+  width: fit-content;
+  padding: 13px 24px;
+  border-radius: 32px;
+  background: var(--mint);
+  color: #030704;
+  font-weight: 700;
+}
+.grid ul {
+  margin: 14px 0 0;
+  padding: 0;
+}
+.grid li:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.home a:focus-visible,
+.home button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 5px;
+}
+@media (max-width: 740px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

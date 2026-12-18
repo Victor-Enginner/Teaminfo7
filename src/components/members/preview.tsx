@@ -27,7 +27,7 @@ export function MemberPreview({
   member?: {
     level: number;
     plan: string;
-    until: string;
+    until: string | null;
     lessons: { id: string; nivel: number }[];
   };
 }) {
@@ -131,7 +131,7 @@ export function MemberPreview({
             <h1>{site.brand}</h1>
             {member && (
               <small>
-                {s.expires} {member.until}
+                {member.until ? s.expires + " " + member.until : member.plan + " · " + s.lifetime}
               </small>
             )}
           </div>

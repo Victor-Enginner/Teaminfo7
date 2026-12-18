@@ -205,3 +205,8 @@
     animation: none !important;
   }
 }
+
+.sales .living::before, .sales .living::after {
+  inset: 0 calc(50% - 55vw - 34px);
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}

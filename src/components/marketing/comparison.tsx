@@ -25,7 +25,7 @@ export function Comparison() {
       <div className="comparison-title" role="heading" aria-level={2}>
         <Focus
           sentence={c.title}
-          blurAmount={4}
+          blurAmount={0}
           borderColor="var(--tone)"
           animationDuration={0.45}
           pauseBetweenAnimations={1.8}

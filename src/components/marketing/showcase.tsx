@@ -14,6 +14,7 @@ import { Reveal } from "./reveal";
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
 import { SiriWave } from "@/components/ui/siri-wave";
+import { MathBackdrop } from "@/components/ui/math-backdrop";
 import { AmbientBackdrop } from "@/components/ui/ambient-backdrop";
 import NeonHelixDrift from "@/components/ui/neon-helix-drift";
 const Warp = dynamic(() => import("@/components/ui/warp-carousel"), {
@@ -185,6 +186,7 @@ export function Library({ choice }: { choice: number }) {
   }
   return (
     <section id="modulos" className="library living living-library">
+      <MathBackdrop />
       <Reveal className="wrap">
         <small>{s.preview}</small>
         <div className="lib-head">

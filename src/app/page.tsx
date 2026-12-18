@@ -1,3 +1,4 @@
+import { MathBackdrop } from "@/components/ui/math-backdrop";
 import { showcase as copy } from "@/content/showcase";
 import { FlashCircuitHub } from "@/components/ui/flash-circuit-hub";
 import { Plus } from "lucide-react";
@@ -17,13 +18,15 @@ export const metadata = {
 export default function Home() {
   return (
     <Journey intro={<Intro />}>
-      <details className="extras wrap">
+      <details className="extras wrap living">
+        <MathBackdrop />
         <summary>{copy.extra}</summary>
         <FlashCircuitHub />
       </details>
       <Comparison />
       <Plans />
       <section id="faq" className="living living-faq">
+        <MathBackdrop />
         <h2>{s.nav[3]}</h2>
         {faq.map(([q, a]) => (
           <details className="border-t border-border py-5" key={q}>

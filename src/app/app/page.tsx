@@ -1,4 +1,5 @@
-import { requireAccess } from "@/lib/access";
+import { LockedHome } from "@/components/members/locked-home";
+import { getAccess, requireAccess, session } from "@/lib/access";
 import { transaction } from "@/lib/db";
 import { MemberPreview } from "@/components/members/preview";
 import { Studio } from "@/components/members/studio";
@@ -6,6 +7,8 @@ import { studio as s } from "@/content/studio";
 import Link from "next/link";
 import "../previa/preview.css";
 export default async function Page() {
+  const account = await session();
+  if (!(await getAccess())) return <LockedHome name={account.username || account.nome} />;
   const { user, access } = await requireAccess();
   const { lessons, tools, files } = await transaction(user.id, async (c) => ({
     lessons: (
@@ -26,9 +29,9 @@ export default async function Page() {
       member={{
         level: user.nivel,
         plan: access.nome || s.access,
-        until: access.expira_em.toLocaleString("pt-BR", {
+        until: access.expira_em?.toLocaleString("pt-BR", {
           timeZone: "America/Sao_Paulo",
-        }),
+        }) ?? null,
         lessons,
       }}
     >

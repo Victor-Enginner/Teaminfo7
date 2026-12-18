@@ -150,8 +150,25 @@ try {
   assert.equal(mailRes.status, 200);
   const { url: verifyUrl } = await mailRes.json();
   await p.goto(verifyUrl);
-  await p.waitForURL("**/planos");
-  console.log("Verificação de e-mail OK");
+  await p.waitForURL("**/app");
+  await p.getByText("Sem plano ativo").waitFor();
+  assert.equal(await p.locator(".vault, .members, video").count(), 0);
+  assert.equal((await p.request.get("/api/app/intro")).status(),403);
+  await check("/app/ferramentas/teste", "/planos?expirado=1");
+  await check("/app", "/app");
+  await p.getByRole("button", {name:"Sair", exact:true}).click();
+  await p.waitForURL("**/entrar");
+  await p.fill("input[name=email]", "aluno@sete-local.com.br");
+  await p.fill("input[name=password]", "exemplo-teste-01");
+  await p.click("form button[type=submit]");
+  await p.waitForURL("**/app");
+  await p.getByText("Sem plano ativo").waitFor();
+  for (const width of [320, 390, 1440]) {
+    await p.setViewportSize({ width, height: 850 });
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (process.env.SETE_SCREEN_DIR) await p.screenshot({path: process.env.SETE_SCREEN_DIR + "/locked-" + width + ".png"});
+  }
+  console.log("Verificação de e-mail e login sem plano OK");
 
   await admin.connect();
   const created = await admin.query(
@@ -213,8 +230,18 @@ try {
   await p.click("form button:not([type=button])");
   await p.waitForURL("**/checkout/basico");
   await check("/admin", "/app");
+  await admin.query("update access set expira_em='infinity'::timestamptz");
+  await check("/app", "/app");
+  await p.getByText(/Vitalício/).first().waitFor();
+  await admin.query("update access set revogado=true");
+  await check("/app", "/app");
+  await p.getByText("Sem plano ativo").waitFor();
+  await admin.query("update access set revogado=false");
   await admin.query("update profiles set role='admin'");
   await check("/admin", "/admin");
+  await check("/admin/membros", "/admin/membros");
+  await p.getByText("Vitalício").first().waitFor();
+  console.log("Acesso vitalício, bloqueio e revogação OK");
   await admin.query("update access set expira_em=now()");
   await check("/admin", "/admin");
   await check("/admin/membros", "/admin/membros");
@@ -270,10 +297,27 @@ try {
   await p.waitForURL("**/app", { timeout: 12000 });
   console.log("Recuperação de senha OK");
 
+  // O envio nativo deve funcionar mesmo sem hidratação.
+  const plain = await browser.newPage({baseURL: `http://localhost:${webPort}`, javaScriptEnabled: false});
+  await plain.goto("/entrar");
+  await plain.fill('input[name="email"]', "aluno@sete-local.com.br");
+  await plain.fill('input[name="password"]', "exemplo-teste-02");
+  await plain.click("form button[type=submit]");
+  await plain.waitForURL("**/app", { timeout: 12000 });
+  await plain.close();
+  const foreign = await p.request.post("/api/auth/login", {
+    headers: { Origin: "https://example.com" },
+    form: { email: "aluno@sete-local.com.br", password: "exemplo-teste-02" },
+    maxRedirects: 0,
+  });
+  assert.equal(foreign.status(), 403);
+  console.log("Login sem JavaScript e bloqueio de origem externa OK");
+
   // Cadastro exige e-mail.
   await p.context().clearCookies();
   await p.goto("/cadastro");
   assert.equal(await p.locator('input[name="email"]').getAttribute("required"), "");
+  await p.unrouteAll({ behavior: "wait" });
   console.log("Cadastro exige e-mail OK");
 } finally {
   await admin.end();

@@ -8,8 +8,7 @@ import { showcase as s } from "@/content/showcase";
 import { PhoneGame } from "./phone-game";
 import { offer as o } from "@/content/offer";
 import { Reveal } from "./reveal";
-import { AmbientBackdrop } from "@/components/ui/ambient-backdrop";
-import FormulaStream from "@/components/ui/formula-stream";
+import { MathBackdrop } from "@/components/ui/math-backdrop";
 import { MatrixText } from "@/components/ui/matrix-text";
 export function TrialLink() {
   const [message, set] = useState("");
@@ -38,16 +37,7 @@ export function Offer() {
   const reduce = useReducedMotion();
   return (
     <section className="pitch living living-pitch" id="visita">
-      <AmbientBackdrop className="ambient-pitch">
-        <FormulaStream
-          background="transparent"
-          accent="var(--brand)"
-          textColor="rgba(210, 216, 210, 0.5)"
-          density={12}
-          speed={45}
-          gap={64}
-        />
-      </AmbientBackdrop>
+      <MathBackdrop />
       <Reveal>
         <small>
           <MatrixText text={s.label} initialDelay={300} letterInterval={45} letterAnimationDuration={240} />

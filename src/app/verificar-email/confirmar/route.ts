@@ -40,5 +40,5 @@ export async function GET(req: NextRequest) {
   if (slug) {
     return NextResponse.redirect(new URL("/checkout/" + slug, origin));
   }
-  return NextResponse.redirect(new URL("/planos", origin));
+  return NextResponse.redirect(new URL("/app", origin));
 }

@@ -348,6 +348,11 @@ export const session = cache(async (plan?: string) => {
 
 export async function logout() {
   "use server";
+  await clearSession();
+  redirect("/entrar");
+}
+
+export async function clearSession() {
   const jar = await cookies();
   await transaction(null, (c) =>
     c.query("delete from auth.sessions where token_hash=$1", [
@@ -355,7 +360,6 @@ export async function logout() {
     ]),
   );
   jar.delete("session");
-  redirect("/entrar");
 }
 
 export const getAccess = cache(async () => {
@@ -365,8 +369,8 @@ export const getAccess = cache(async () => {
     user.id,
     async (c) =>
       (
-        await c.query<{ expira_em: Date; nome: string }>(
-          "select a.expira_em,p.nome from access a left join plans p on p.id=a.plan_id where active_member()",
+        await c.query<{ expira_em: Date | null; nome: string }>(
+          "select case when isfinite(a.expira_em) then a.expira_em end as expira_em,p.nome from access a left join plans p on p.id=a.plan_id where a.user_id=auth.uid() and not a.revogado and a.deleted_at is null and a.ativa_em<=now() and a.expira_em>now() and active_member()",
         )
       ).rows[0] ?? null,
   );

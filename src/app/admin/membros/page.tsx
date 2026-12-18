@@ -1,3 +1,4 @@
+import { studio } from "@/content/studio";
 import { adminRead } from "@/lib/admin";
 import { admin } from "@/content/admin";
 import { Feedback } from "../feedback";
@@ -15,6 +16,8 @@ type Member = {
   nome: string | null;
   role: string;
   nivel: number;
+  vitalicio: boolean;
+  ativo: boolean;
   expira_em: Date | null;
   revogado: boolean | null;
   plano: string | null;
@@ -29,7 +32,9 @@ export default async function Members({
   const { members, plans } = await adminRead(async (c) => ({
     members: (
       await c.query(
-        `select u.email,u.username,p.id,p.nome,p.role,p.nivel,a.expira_em,a.revogado,pl.nome as plano
+        `select u.email,u.username,p.id,p.nome,p.role,p.nivel,case when isfinite(a.expira_em) then a.expira_em end as expira_em,
+          a.expira_em='infinity'::timestamptz as vitalicio,
+          (a.deleted_at is null and not a.revogado and a.ativa_em<=now() and a.expira_em>now()) as ativo,a.revogado,pl.nome as plano
          from profiles p join auth.users u on u.id=p.id
          left join access a on a.user_id=p.id
          left join plans pl on pl.id=a.plan_id
@@ -57,8 +62,7 @@ export default async function Members({
           </thead>
           <tbody>
             {members.map((m) => {
-              const active =
-                m.expira_em && !m.revogado && new Date(m.expira_em) > new Date();
+              const active = m.ativo;
               return (
                 <tr key={m.id}>
                   <td>
@@ -95,7 +99,7 @@ export default async function Members({
                         <span className="admin-ok">{m.plano ?? "Ativo"}</span>
                         <br />
                         <span className="admin-note">
-                          até {new Date(m.expira_em!).toLocaleString("pt-BR")}
+                          {m.vitalicio ? studio.lifetime : "até " + new Date(m.expira_em!).toLocaleString("pt-BR")}
                         </span>
                         <form action={revokeAccess}>
                           <input type="hidden" name="user_id" value={m.id} />

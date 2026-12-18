@@ -2,7 +2,7 @@
    efeitos de texto (MatrixText, Focus e RandomLetterSwap). */
 .ambient {
   position: absolute;
-  inset: 0;
+  inset: 0 calc(50% - 50vw);
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
@@ -15,8 +15,8 @@
 /* Screening: hélice de neon atrás do texto e do player, esmaecida nas bordas. */
 .ambient-screen {
   opacity: 0.46;
-  -webkit-mask-image: radial-gradient(72% 78% at 68% 50%, #000 8%, transparent 78%);
-  mask-image: radial-gradient(72% 78% at 68% 50%, #000 8%, transparent 78%);
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
 }
 /* Desafio: fluxo de fórmulas ao fundo. */
 .ambient-pitch {
@@ -27,8 +27,8 @@
 /* Comparativo: lousa de geometria discreta para leitura. */
 .ambient-compare {
   opacity: 0.22;
-  -webkit-mask-image: radial-gradient(80% 80% at 50% 40%, #000 20%, transparent 82%);
-  mask-image: radial-gradient(80% 80% at 50% 40%, #000 20%, transparent 82%);
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
 }
 
 /* MatrixText: letras monoespaçadas que trocam por 0/1 antes de assentar. */

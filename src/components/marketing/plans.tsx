@@ -1,4 +1,6 @@
 "use client";
+import { MathBackdrop } from "@/components/ui/math-backdrop";
+
 // O período selecionado define a oferta e o link de pagamento.
 import { useState } from "react";
 import { VitraCta } from "@/components/ui/vitra-cta";
@@ -19,6 +21,7 @@ export function Plans({ expired = false }: { expired?: boolean }) {
   });
   return (
     <Reveal as="section" id="planos" className="living living-plans">
+      <MathBackdrop />
       <small>{s.full}</small>
       <h2>
         {s.title} <em>{s.accent}</em>

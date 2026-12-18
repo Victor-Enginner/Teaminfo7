@@ -22,6 +22,7 @@ import { ChoreoLine } from "./reveal";
 import { DotNavDock } from "@/components/ui/dot-nav-dock";
 import KeycapOrb, { type Keycap, type KeycapPalette } from "@/components/ui/keycap-orb";
 import { RandomLetterSwap } from "@/components/ui/random-letter-swap";
+import { MathBackdrop } from "@/components/ui/math-backdrop";
 import { getSession, setSession } from "@/lib/storage";
 
 // Esfera de teclas do SETE: teclas mais importantes primeiro (centro).

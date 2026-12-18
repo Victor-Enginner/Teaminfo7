@@ -2,13 +2,15 @@
 // Rodapé da página de vendas com o seletor de moedas 3D (Ethical Hacking,
 // Cyber Security, Coding e AI) e os links legais do site.
 import Link from "next/link";
+import { MathBackdrop } from "@/components/ui/math-backdrop";
 import { CoinRackSelector, type CoinItem } from "@/components/ui/coin-rack-selector";
 import { footer as f } from "@/content/footer";
 import { site } from "@/content/site";
 
 export function SiteFooter() {
   return (
-    <footer className="sete-footer wrap">
+    <footer className="sete-footer wrap living">
+      <MathBackdrop />
       <CoinRackSelector
         className="sete-coin-rack"
         items={f.topics as CoinItem[]}

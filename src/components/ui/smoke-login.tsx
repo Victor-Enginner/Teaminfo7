@@ -33,13 +33,11 @@ function Submit({ title }: { title: string }) {
 export function SmokeLogin({
   signup,
   trial,
-  action,
   suffix,
   children,
 }: {
   signup: boolean;
   trial: boolean;
-  action: (data: FormData) => Promise<void>;
   suffix: string;
   children: ReactNode;
 }) {
@@ -54,7 +52,10 @@ export function SmokeLogin({
         <Image src="/mask.png" alt="" width={1280} height={1280} sizes="48vw" />
         <strong>{o.art}</strong>
       </aside>
-      <form action={action}>
+      <form
+        action={(signup ? "/api/auth/signup" : "/api/auth/login") + suffix}
+        method="post"
+      >
         <Link href="/" className="auth-back">
           {o.back}
         </Link>

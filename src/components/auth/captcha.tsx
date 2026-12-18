@@ -53,26 +53,38 @@ export function CaptchaField({
   const [error, setError] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const turnstileRef = useRef<HTMLDivElement>(null);
+  const generation = useRef(0);
+  const answerRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
+    const current = ++generation.current;
+    if (answerRef.current) answerRef.current.value = "";
     setLoading(true);
     setError(false);
+    setChallenge(null);
     setPowNonce("");
+    setTurnstileToken("");
     try {
       const res = await fetch(`/api/auth/challenge?kind=${encodeURIComponent(kind)}`, {
         cache: "no-store",
       });
       if (!res.ok) throw new Error("challenge");
       const data = (await res.json()) as ChallengePayload;
-      setChallenge(data);
       const nonce = await solvePow(data.salt, data.difficulty);
+      if (current !== generation.current) return;
+      if (!nonce) throw new Error("proof unavailable");
+      setChallenge(data);
       setPowNonce(nonce);
     } catch {
-      setError(true);
+      if (current === generation.current) setError(true);
     } finally {
-      setLoading(false);
+      if (current === generation.current) setLoading(false);
     }
   }, [kind]);
+
+  useEffect(() => {
+    answerRef.current?.setCustomValidity(loading || error || !challenge || !powNonce || Boolean(challenge.turnstileSiteKey && !turnstileToken) ? "Aguarde a verificação ficar pronta." : "");
+  }, [loading, error, challenge, powNonce, turnstileToken]);
 
   useEffect(() => {
     void load();
@@ -141,6 +153,7 @@ export function CaptchaField({
       </div>
 
       <label htmlFor="captcha-answer">{label}</label>
+      {!challenge && <p role="status">{error ? "Não foi possível preparar a verificação. Gere um novo código." : "Preparando verificação..."}</p>}
       <div className="captcha-row">
         <div className="captcha-img">
           {challenge?.svg ? (
@@ -172,6 +185,7 @@ export function CaptchaField({
         name="captcha_answer"
         type="text"
         required
+        ref={answerRef}
         minLength={4}
         maxLength={10}
         autoComplete="off"
